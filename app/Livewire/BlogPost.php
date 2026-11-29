@@ -5,7 +5,9 @@ namespace App\Livewire;
 use App\Models\BlogPost as BlogPostModel;
 use App\Models\UserBlogRead;
 use App\Models\UserBlogView;
+use App\Support\PostContent;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -73,34 +75,49 @@ class BlogPost extends Component
         $this->readAt = null;
     }
 
+    /**
+     * Up to three other published posts, ranked by how many tags they share with this one,
+     * then by most recent. Posts sharing no tags only fill the remaining places.
+     *
+     * @return Collection<int, BlogPostModel>
+     */
+    public function relatedPosts(): Collection
+    {
+        $tags = array_map('mb_strtolower', $this->post->tags ?? []);
+
+        $ids = BlogPostModel::published()
+            ->whereKeyNot($this->post->id)
+            ->get(['id', 'tags', 'published_at'])
+            ->sortBy([
+                fn (BlogPostModel $a, BlogPostModel $b) => $this->sharedTagCount($b, $tags) <=> $this->sharedTagCount($a, $tags),
+                fn (BlogPostModel $a, BlogPostModel $b) => $b->published_at <=> $a->published_at,
+                fn (BlogPostModel $a, BlogPostModel $b) => $b->id <=> $a->id,
+            ])
+            ->take(3)
+            ->pluck('id');
+
+        return BlogPostModel::with('image')
+            ->whereKey($ids)
+            ->get()
+            ->sortBy(fn (BlogPostModel $post) => $ids->search($post->id))
+            ->values();
+    }
+
+    /** @param  list<string>  $tags  lower-cased tags of the current post */
+    private function sharedTagCount(BlogPostModel $candidate, array $tags): int
+    {
+        return count(array_intersect($tags, array_map('mb_strtolower', $candidate->tags ?? [])));
+    }
+
     public function render(): View
     {
-        $relatedPosts = BlogPostModel::published()
-            ->where('id', '!=', $this->post->id)
-            ->where(function ($query) {
-                foreach ($this->post->tags ?? [] as $tag) {
-                    $query->orWhereJsonContains('tags', $tag);
-                }
-            })
-            ->take(3)
-            ->with('image')
-            ->get();
-
-        if ($relatedPosts->count() < 3) {
-            $additionalPosts = BlogPostModel::published()
-                ->where('id', '!=', $this->post->id)
-                ->whereNotIn('id', $relatedPosts->pluck('id'))
-                ->take(3 - $relatedPosts->count())
-                ->with('image')
-                ->get();
-
-            $relatedPosts = $relatedPosts->merge($additionalPosts);
-        }
+        $content = PostContent::make($this->post->content);
 
         $socialCardUrl = $this->post->socialCardUrl();
 
         return view('livewire.blog-post', [
-            'relatedPosts' => $relatedPosts,
+            'relatedPosts' => $this->relatedPosts(),
+            'content' => $content,
         ])->title($this->post->title)->layoutData([
             'description' => $this->post->excerpt ?: Str::limit(strip_tags((string) $this->post->content), 180),
             'socialType' => 'article',

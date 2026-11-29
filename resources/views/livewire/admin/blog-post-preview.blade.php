@@ -23,6 +23,8 @@
                     <span>Unpublished</span>
                 @endif
                 <span aria-hidden="true">·</span>
+                <span>{{ $post->readingMinutes() }} min read</span>
+                <span aria-hidden="true">·</span>
                 <span>{{ number_format($post->views) }} views</span>
                 @if ($post->tags)
                     <span class="flex flex-wrap gap-1.5">
@@ -43,9 +45,8 @@
                 </figure>
             @endif
 
-            <article class="aurora-prose">
-                {!! $post->content !!}
-            </article>
+            {{-- Same reading aids as the live post; the subscribe box is left out of the preview. --}}
+            <x-aurora.post-body :content="\App\Support\PostContent::make($post->content)" :cta="false" />
         </div>
     </div>
 

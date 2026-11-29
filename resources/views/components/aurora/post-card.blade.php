@@ -16,6 +16,7 @@
     <div class="flex flex-1 flex-col p-6">
         <div class="mb-4 flex flex-wrap items-center gap-2 font-mono text-[11px] text-dim">
             <time datetime="{{ $post->published_at->toDateString() }}">{{ $post->published_at->format('Y-m-d') }}</time>
+            <span>· {{ $post->readingMinutes() }} min</span>
             @if ($showViews)
                 <span>· {{ number_format($post->views) }} views</span>
             @endif

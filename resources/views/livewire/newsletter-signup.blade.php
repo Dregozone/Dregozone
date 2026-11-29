@@ -15,10 +15,10 @@
         <form wire:submit="subscribe" class="space-y-3">
             <div class="flex flex-col sm:flex-row gap-3">
                 <div class="flex-1">
-                    <label for="newsletter-email" class="sr-only">Email address</label>
+                    <label for="newsletter-email-{{ $this->getId() }}" class="sr-only">Email address</label>
                     <input
                         type="email"
-                        id="newsletter-email"
+                        id="newsletter-email-{{ $this->getId() }}"
                         wire:model="email"
                         placeholder="your@email.com"
                         class="aurora-input py-3"
@@ -35,10 +35,10 @@
             </div>
             @if($name !== null && $name !== '')
                 <div>
-                    <label for="newsletter-name" class="sr-only">Your name (optional)</label>
+                    <label for="newsletter-name-{{ $this->getId() }}" class="sr-only">Your name (optional)</label>
                     <input
                         type="text"
-                        id="newsletter-name"
+                        id="newsletter-name-{{ $this->getId() }}"
                         wire:model="name"
                         placeholder="Your name (optional)"
                         class="aurora-input py-3"

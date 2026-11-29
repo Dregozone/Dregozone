@@ -436,6 +436,37 @@ html.theme-aurora {
     .aurora-prose :is(th, td) { border-bottom: 1px solid var(--color-edge); padding: 0.6em 0.8em; text-align: left; }
     .aurora-prose th { font-family: var(--font-mono); font-size: 0.75rem; font-weight: 500; color: var(--color-mute); }
     .aurora-prose address { font-style: normal; }
+
+    /* Headings the table of contents links to land clear of the fixed header. */
+    .aurora-prose :is(h2, h3)[id] { scroll-margin-top: 6.5rem; }
+
+    /* Code blocks: a copy button (added by code-blocks.js) and highlight.js tokens in aurora colours. */
+    .aurora-code { position: relative; }
+    .aurora-code > pre { padding-right: 4.5rem; }
+    .aurora-code-copy {
+        position: absolute; top: 0.6rem; right: 0.6rem;
+        font-family: var(--font-mono); font-size: 0.7rem; line-height: 1;
+        color: var(--color-mute); background: rgb(13 19 34 / 0.85);
+        border: 1px solid var(--color-edge); border-radius: 999px; padding: 0.45rem 0.7rem;
+        opacity: 0.75; transition: opacity 0.2s, color 0.2s, border-color 0.2s;
+    }
+    .aurora-code:hover .aurora-code-copy, .aurora-code-copy:focus-visible { opacity: 1; }
+    .aurora-code-copy:hover { color: var(--color-glow-teal); border-color: rgb(63 230 192 / 0.4); }
+    .aurora-code-copy[data-copied] { color: var(--color-glow-teal); }
+    @media (prefers-reduced-motion: reduce) { .aurora-code-copy { transition: none; } }
+
+    .aurora-prose pre code.hljs { display: block; background: transparent; padding: 0; overflow: visible; }
+    .hljs-comment, .hljs-quote { color: var(--color-dim); font-style: italic; }
+    .hljs-keyword, .hljs-selector-tag, .hljs-literal, .hljs-doctag, .hljs-meta .hljs-keyword { color: var(--color-glow-violet); }
+    .hljs-string, .hljs-regexp, .hljs-addition, .hljs-meta .hljs-string { color: var(--color-glow-teal); }
+    .hljs-number, .hljs-symbol, .hljs-bullet, .hljs-link { color: var(--color-glow-ember); }
+    .hljs-title, .hljs-title.function_, .hljs-section, .hljs-name { color: var(--color-glow-cyan); }
+    .hljs-title.class_, .hljs-type, .hljs-built_in, .hljs-selector-class, .hljs-selector-id { color: var(--color-glow-pink); }
+    .hljs-variable, .hljs-template-variable, .hljs-attr, .hljs-attribute, .hljs-params, .hljs-property { color: #c9d6ea; }
+    .hljs-tag, .hljs-punctuation, .hljs-operator, .hljs-meta { color: var(--color-mute); }
+    .hljs-deletion { color: #ff8fa3; }
+    .hljs-emphasis { font-style: italic; }
+    .hljs-strong { font-weight: 600; }
 }
 
 @keyframes aurora-shift { to { background-position: 100% 0; } }

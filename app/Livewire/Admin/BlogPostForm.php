@@ -101,6 +101,11 @@ class BlogPostForm extends Component
         $this->post->published_at = $this->status === 'published' ? ($this->published_at ?? now()) : null;
 
         $this->post->image_id = $this->pendingImageId;
+
+        if ($this->post->exists && $this->post->isDirty(['title', 'content'])) {
+            $this->post->content_updated_at = now();
+        }
+
         $this->post->save();
 
         session()->flash('message', $this->isEditing ? 'Post updated successfully!' : 'Post created successfully!');

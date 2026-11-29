@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Support\PostContent;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -20,14 +22,37 @@ class BlogPost extends Model
         'tags',
         'status',
         'published_at',
+        'content_updated_at',
         'views',
     ];
 
     protected $casts = [
         'tags' => 'array',
         'published_at' => 'datetime',
+        'content_updated_at' => 'datetime',
         'views' => 'integer',
     ];
+
+    /** Whole minutes to read the post, at about 230 words a minute. */
+    public function readingMinutes(): int
+    {
+        return PostContent::readingMinutes($this->content);
+    }
+
+    /**
+     * The date to show as "Updated", or null: only when the words were edited more than
+     * a day after the post was published.
+     */
+    public function updatedDate(): ?CarbonInterface
+    {
+        if (! $this->published_at || ! $this->content_updated_at) {
+            return null;
+        }
+
+        return $this->content_updated_at->greaterThan($this->published_at->copy()->addDay())
+            ? $this->content_updated_at
+            : null;
+    }
 
     public function author(): BelongsTo
     {
