@@ -8,6 +8,8 @@
                 <span aria-hidden="true">·</span>
                 <time datetime="{{ $post->published_at->toDateString() }}">{{ $post->published_at->format('j M Y') }}</time>
                 <span aria-hidden="true">·</span>
+                <x-aurora.post-meta :post="$post" />
+                <span aria-hidden="true">·</span>
                 <span>{{ number_format($post->views) }} views</span>
                 @if ($post->tags)
                     <span class="flex flex-wrap gap-1.5">
@@ -47,9 +49,7 @@
                 </figure>
             @endif
 
-            <article class="aurora-prose">
-                {!! $post->content !!}
-            </article>
+            <x-aurora.post-body :content="$content" />
 
             <div class="aurora-glass mt-16 flex flex-col gap-5 rounded-2xl p-6 sm:flex-row sm:items-center sm:justify-between"
                 x-data="{ copied: false, copy() { navigator.clipboard.writeText(window.location.href); this.copied = true; setTimeout(() => this.copied = false, 2000) } }">

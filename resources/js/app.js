@@ -7,3 +7,18 @@ if ('serviceWorker' in navigator) {
         });
     });
 }
+
+// Blog posts: load highlighting and copy buttons only on pages that have code blocks.
+function enhanceCode() {
+    if (document.querySelector('.aurora-prose pre')) {
+        import('./code-blocks.js').then(({ enhanceCodeBlocks }) => enhanceCodeBlocks());
+    }
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', enhanceCode);
+} else {
+    enhanceCode();
+}
+
+document.addEventListener('livewire:navigated', enhanceCode);
