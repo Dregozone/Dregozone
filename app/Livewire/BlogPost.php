@@ -4,8 +4,8 @@ namespace App\Livewire;
 
 use App\Models\BlogPost as BlogPostModel;
 use App\Models\UserBlogRead;
-use App\Models\UserBlogView;
 use App\Support\PostContent;
+use App\Support\ViewCounter;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
@@ -25,14 +25,8 @@ class BlogPost extends Component
     {
         $this->post = $post->load('image');
 
-        // Increment view count
-        $this->post->increment('views');
-
-        // Record view for all visitors (user_id is null for guests)
-        UserBlogView::create([
-            'user_id' => auth()->id(),
-            'blog_post_id' => $this->post->id,
-        ]);
+        // Count the view unless it's a bot, the admin, or a repeat visit within the window
+        app(ViewCounter::class)->record($this->post, request());
 
         if (auth()->check()) {
             $read = UserBlogRead::where('user_id', auth()->id())
