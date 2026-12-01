@@ -35,6 +35,16 @@ class ContactMessage extends Model
         return $query->whereIn('status', ['new', 'read']);
     }
 
+    /**
+     * Work requests that are still new or only read after the configured number of hours.
+     */
+    public function scopeUnansweredWorkRequests($query)
+    {
+        return $query->where('type', 'work_request')
+            ->whereIn('status', ['new', 'read'])
+            ->where('created_at', '<=', now()->subHours((int) config('contact.unanswered_after_hours', 48)));
+    }
+
     public function markAsRead(): void
     {
         $this->update(['status' => 'read']);
