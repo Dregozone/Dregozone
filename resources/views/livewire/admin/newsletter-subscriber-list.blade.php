@@ -47,6 +47,43 @@
         </div>
     </div>
 
+    <!-- Send history -->
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6 mb-6" data-send-history>
+        <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Send history</h2>
+        @if ($sends->isEmpty())
+            <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">Nothing sent yet. Send a published post from its preview page.</p>
+        @else
+            <div class="mt-4 overflow-x-auto">
+                <table class="min-w-full text-sm">
+                    <thead>
+                        <tr class="text-left text-xs uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                            <th class="py-2 pr-6">Post</th>
+                            <th class="py-2 pr-6">Status</th>
+                            <th class="py-2 pr-6">Recipients</th>
+                            <th class="py-2">Sent</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                        @foreach ($sends as $send)
+                            <tr>
+                                <td class="py-2 pr-6 text-gray-900 dark:text-white">
+                                    @if ($send->post)
+                                        <a href="{{ route('admin.blog.preview', $send->post->id) }}" class="hover:underline">{{ $send->subject }}</a>
+                                    @else
+                                        {{ $send->subject }}
+                                    @endif
+                                </td>
+                                <td class="py-2 pr-6 text-gray-600 dark:text-gray-300">{{ ucfirst($send->status) }}</td>
+                                <td class="py-2 pr-6 text-gray-600 dark:text-gray-300">{{ number_format($send->recipients_count) }}</td>
+                                <td class="py-2 text-gray-600 dark:text-gray-300">{{ ($send->sent_at ?? $send->created_at)->timezone('Europe/London')->format('d M Y, H:i') }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+    </div>
+
     <!-- Filters -->
     <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6 mb-6">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">

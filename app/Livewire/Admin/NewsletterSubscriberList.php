@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Models\NewsletterSend;
 use App\Models\NewsletterSubscriber;
 use Illuminate\View\View;
 use Livewire\Attributes\Layout;
@@ -68,6 +69,7 @@ class NewsletterSubscriberList extends Component
             'subscribers' => $subscribers,
             'totalActive' => $totalActive,
             'totalPending' => $totalPending,
+            'sends' => NewsletterSend::with('post:id,title,slug')->latest()->take(20)->get(),
             'newSubscribers' => $newSubscribers,
             'activePercentage' => $activePercentage,
             'recentUnsubscribed' => $recentUnsubscribed,
