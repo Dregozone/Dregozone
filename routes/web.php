@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\ImageUploadController;
 use App\Http\Controllers\BlogPostCardController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmailController;
+use App\Http\Controllers\NewsletterController;
 use App\Livewire\Admin\BlogEngagement;
 use App\Livewire\Admin\BlogPostForm;
 use App\Livewire\Admin\BlogPostList;
@@ -28,6 +29,7 @@ use App\Livewire\Settings\Newsletter;
 use App\Livewire\Settings\Password;
 use App\Livewire\Settings\Profile;
 use App\Livewire\Tools;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\Route;
 
 // Public routes
@@ -47,6 +49,11 @@ Route::get('/privacy-policy', PrivacyPolicy::class)->name('privacy-policy');
 
 // Email management routes
 Route::get('/emails/unsubscribe', [EmailController::class, 'unsubscribe'])->name('emails.unsubscribe');
+// One-click unsubscribe (RFC 8058): mail clients POST to the List-Unsubscribe URL, without a CSRF token.
+Route::post('/emails/unsubscribe', [EmailController::class, 'oneClickUnsubscribe'])
+    ->withoutMiddleware([ValidateCsrfToken::class])
+    ->name('emails.unsubscribe.one-click');
+Route::get('/newsletter/confirm/{subscriber}', [NewsletterController::class, 'confirm'])->name('newsletter.confirm');
 
 // Admin routes (protected)
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {

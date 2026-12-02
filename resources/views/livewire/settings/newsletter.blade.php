@@ -14,6 +14,14 @@
                 <flux:radio value="unsubscribed" label="Unsubscribed" description="No newsletter emails will be sent to you." />
             </flux:radio.group>
 
+            <flux:text>{{ config('newsletter.frequency') }}</flux:text>
+
+            @if ($pendingConfirmation)
+                <flux:text class="font-medium !text-amber-600 dark:!text-amber-400">
+                    {{ __('Almost there: check your inbox for a link to confirm your address. Nothing is sent until you do.') }}
+                </flux:text>
+            @endif
+
             @if ($saved)
                 <flux:text class="font-medium !text-green-600 dark:!text-green-400">
                     {{ __('Your subscription preference has been saved.') }}

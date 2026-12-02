@@ -25,7 +25,10 @@
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
             <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Total Active</p>
             <p class="mt-1 text-3xl font-bold text-gray-900 dark:text-white">{{ number_format($totalActive) }}</p>
-            <p class="mt-1 text-xs text-green-600 dark:text-green-400">Currently subscribed</p>
+            <p class="mt-1 text-xs text-green-600 dark:text-green-400">Confirmed and subscribed</p>
+            @if ($totalPending > 0)
+                <p class="mt-1 text-xs text-amber-600 dark:text-amber-400">{{ number_format($totalPending) }} waiting to confirm</p>
+            @endif
         </div>
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
             <p class="text-sm font-medium text-gray-500 dark:text-gray-400">New (Last 3 Months)</p>
@@ -57,7 +60,8 @@
                 <select wire:model.live="status"
                     class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
                     <option value="">All</option>
-                    <option value="subscribed">Subscribed</option>
+                    <option value="subscribed">Subscribed (confirmed)</option>
+                    <option value="pending">Waiting to confirm</option>
                     <option value="unsubscribed">Unsubscribed</option>
                 </select>
             </div>
@@ -99,9 +103,14 @@
                                     @endif
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap">
-                                    @if ($subscriber->is_subscribed)
+                                    @if ($subscriber->isActive())
                                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
                                             Subscribed
+                                        </span>
+                                        <div class="text-xs mt-1 text-gray-500 dark:text-gray-400">Confirmed {{ $subscriber->confirmed_at->format('d M Y') }}</div>
+                                    @elseif ($subscriber->is_subscribed)
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200">
+                                            Waiting to confirm
                                         </span>
                                     @else
                                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200">

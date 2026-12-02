@@ -3,6 +3,7 @@
 namespace App\Livewire\Settings;
 
 use App\Models\NewsletterSubscriber;
+use App\Newsletter\SubscriptionService;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -16,16 +17,14 @@ class Newsletter extends Component
 
     public bool $saved = false;
 
+    public bool $pendingConfirmation = false;
+
     /**
      * Mount the component and load the user's current subscription status.
      */
     public function mount(): void
     {
-        $subscriber = $this->getCurrentSubscriber();
-
-        $this->subscriptionStatus = ($subscriber && $subscriber->is_subscribed) ? 'subscribed' : 'unsubscribed';
-
-        // dd($this->subscriptionStatus);
+        $this->loadStatus();
     }
 
     /**
@@ -38,36 +37,34 @@ class Newsletter extends Component
     }
 
     /**
-     * Update the newsletter subscription status in real-time whenever the radio selection changes.
+     * Update the newsletter subscription status whenever the radio selection changes. A verified
+     * email is confirmed straight away; otherwise a confirmation link is sent first.
      */
     public function updateSubscriptionStatus(): void
     {
-        $value = $this->subscriptionStatus;
+        $user = Auth::user();
+        $subscriptions = app(SubscriptionService::class);
 
-        $subscriber = $this->getCurrentSubscriber();
-
-        if ($value === 'subscribed') {
-            if ($subscriber) {
-                $subscriber->update([
-                    'is_subscribed' => true,
-                    'subscribed_at' => $subscriber->subscribed_at ?? now(),
-                    'unsubscribed_at' => null,
-                ]);
+        if ($this->subscriptionStatus === 'subscribed') {
+            if ($user->hasVerifiedEmail()) {
+                $subscriptions->subscribeVerified($user->email, $user->name);
             } else {
-                NewsletterSubscriber::create([
-                    'email' => Auth::user()->email,
-                    'name' => Auth::user()->name,
-                    'is_subscribed' => true,
-                    'subscribed_at' => now(),
-                ]);
+                $subscriptions->subscribe($user->email, $user->name, request()->ip());
             }
         } else {
-            if ($subscriber) {
-                $subscriber->unsubscribe();
-            }
+            $this->getCurrentSubscriber()?->unsubscribe();
         }
 
+        $this->loadStatus();
         $this->saved = true;
+    }
+
+    private function loadStatus(): void
+    {
+        $subscriber = $this->getCurrentSubscriber();
+
+        $this->pendingConfirmation = (bool) ($subscriber?->is_subscribed && ! $subscriber->isConfirmed());
+        $this->subscriptionStatus = ($subscriber?->is_subscribed) ? 'subscribed' : 'unsubscribed';
     }
 
     /**

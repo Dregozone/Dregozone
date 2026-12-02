@@ -33,10 +33,11 @@ class NewsletterSubscriberList extends Component
     {
         $threeMonthsAgo = now()->subMonths(3);
 
-        $totalActive = NewsletterSubscriber::where('is_subscribed', true)->count();
+        $totalActive = NewsletterSubscriber::active()->count();
+        $totalPending = NewsletterSubscriber::pending()->count();
         $totalInactive = NewsletterSubscriber::where('is_subscribed', false)->count();
         $total = $totalActive + $totalInactive;
-        $newSubscribers = NewsletterSubscriber::where('is_subscribed', true)
+        $newSubscribers = NewsletterSubscriber::active()
             ->where('subscribed_at', '>=', $threeMonthsAgo)
             ->count();
         $recentUnsubscribed = NewsletterSubscriber::where('is_subscribed', false)
@@ -51,7 +52,9 @@ class NewsletterSubscriberList extends Component
         }
 
         if ($this->status === 'subscribed') {
-            $query->where('is_subscribed', true);
+            $query->active();
+        } elseif ($this->status === 'pending') {
+            $query->pending();
         } elseif ($this->status === 'unsubscribed') {
             $query->where('is_subscribed', false);
         }
@@ -64,6 +67,7 @@ class NewsletterSubscriberList extends Component
         return view('livewire.admin.newsletter-subscriber-list', [
             'subscribers' => $subscribers,
             'totalActive' => $totalActive,
+            'totalPending' => $totalPending,
             'newSubscribers' => $newSubscribers,
             'activePercentage' => $activePercentage,
             'recentUnsubscribed' => $recentUnsubscribed,

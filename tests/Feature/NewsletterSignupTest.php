@@ -30,17 +30,21 @@ test('newsletter signup rejects invalid email', function () {
         ->assertHasErrors(['email']);
 });
 
-test('newsletter signup rejects duplicate email', function () {
+test('newsletter signup with an address already on the list looks the same and adds nothing', function () {
     NewsletterSubscriber::create([
         'email' => 'existing@example.com',
         'is_subscribed' => true,
         'subscribed_at' => now(),
+        'confirmed_at' => now(),
     ]);
 
     Livewire::test(NewsletterSignup::class)
         ->set('email', 'existing@example.com')
         ->call('subscribe')
-        ->assertHasErrors(['email']);
+        ->assertHasNoErrors()
+        ->assertSet('subscribed', true);
+
+    expect(NewsletterSubscriber::count())->toBe(1);
 });
 
 test('newsletter signup creates subscriber with subscribed_at', function () {

@@ -37,10 +37,15 @@
                 <li><strong>Email address</strong> — used to send you occasional blog updates and newsletters.</li>
                 <li><strong>Name</strong> (optional) — used to personalise newsletter emails.</li>
                 <li><strong>Subscription date</strong> — recorded for administrative purposes.</li>
+                <li><strong>Confirmation date</strong> — when you clicked the link in the confirmation email, as the record of your consent.</li>
+                <li><strong>A one-way hash of your IP address</strong> at sign-up — kept as part of the consent record. The IP address itself is not stored.</li>
             </ul>
             <p>
                 Your email address is collected with your explicit consent when you complete the newsletter sign-up
-                form. You can withdraw consent and unsubscribe at any time (see Section 6).
+                form. Sign-up is <strong>double opt-in</strong>: I email you a link to confirm the address is yours, and you
+                are only added to the list once you click it. If you don't confirm within 7 days, the link expires and
+                nothing is sent. Signed-in users whose email address is already verified are confirmed straight away.
+                {{ config('newsletter.frequency') }} You can withdraw consent and unsubscribe at any time (see Section 6).
             </p>
 
             <h3>b) Contact Form Submissions</h3>
@@ -176,7 +181,8 @@
             <h2>7. Newsletter Unsubscribe</h2>
             <p>
                 Every newsletter email I send contains an <strong>unsubscribe link</strong> at the bottom. Clicking
-                this link will immediately remove you from the mailing list.
+                this link will immediately remove you from the mailing list. Newsletter emails also support your email
+                app's built-in one-click unsubscribe button.
             </p>
             <p>
                 If you have a registered account on this website, you can also manage your newsletter subscription
