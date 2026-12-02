@@ -6,6 +6,7 @@ use App\Models\BlogPost as BlogPostModel;
 use App\Models\UserBlogRead;
 use App\Models\UserBlogView;
 use App\Support\PostContent;
+use App\Support\StructuredData;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
@@ -124,6 +125,7 @@ class BlogPost extends Component
             'socialImage' => $socialCardUrl,
             'socialImageAlt' => $socialCardUrl ? $this->post->title : null,
             'publishedAt' => $this->post->published_at?->toIso8601String(),
+            'jsonLd' => StructuredData::blogPost($this->post),
         ]);
     }
 }

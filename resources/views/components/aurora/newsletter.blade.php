@@ -14,6 +14,9 @@
         </div>
         <div class="aurora-glass rounded-2xl p-6 sm:p-7" data-reveal style="--i: 1">
             @livewire('newsletter-signup')
+            @if ($slot->isNotEmpty())
+                <div class="mt-4 text-sm text-mute">{{ $slot }}</div>
+            @endif
         </div>
     </div>
 </section>

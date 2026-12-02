@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\ImageUploadController;
 use App\Http\Controllers\BlogPostCardController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmailController;
+use App\Http\Controllers\SeoController;
 use App\Livewire\Admin\BlogEngagement;
 use App\Livewire\Admin\BlogPostForm;
 use App\Livewire\Admin\BlogPostList;
@@ -31,6 +32,10 @@ use App\Livewire\Tools;
 use Illuminate\Support\Facades\Route;
 
 // Public routes
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
+Route::get('/feed', [SeoController::class, 'feed'])->name('feed');
+Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
+
 Route::get('/', Home::class)->name('home');
 Route::get('/blog', Blog::class)->name('blog');
 Route::get('/blog/{post:slug}', BlogPost::class)->name('blog.post');

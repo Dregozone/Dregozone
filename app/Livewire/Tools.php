@@ -7,7 +7,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-#[Layout('components.layouts.main')]
+#[Layout('components.layouts.main', ['description' => 'Small, free tools built by Anders Learmonth, including a running pace calculator, ready to use in your browser.'])]
 #[Title('Tools')]
 class Tools extends Component
 {
