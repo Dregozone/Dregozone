@@ -12,6 +12,7 @@ use App\Livewire\Admin\ContactMessageList;
 use App\Livewire\Admin\ImageConverter;
 use App\Livewire\Admin\ImageList;
 use App\Livewire\Admin\NewsletterSubscriberList;
+use App\Livewire\Admin\NowPageEditor;
 use App\Livewire\Admin\ProjectForm;
 use App\Livewire\Admin\ProjectList;
 use App\Livewire\Admin\ToolForm;
@@ -63,6 +64,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/tools', ToolList::class)->name('tools.index');
     Route::get('/tools/create', ToolForm::class)->name('tools.create');
     Route::get('/tools/{toolId}/edit', ToolForm::class)->name('tools.edit');
+
+    Route::get('/now', NowPageEditor::class)->name('now.edit');
 
     Route::get('/contact-messages', ContactMessageList::class)->name('contact-messages.index');
 
