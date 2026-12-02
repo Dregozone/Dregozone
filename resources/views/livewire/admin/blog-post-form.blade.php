@@ -29,6 +29,64 @@
                 @enderror
             </div>
 
+            @if ($assistantEnabled)
+                <!-- Draft assistant -->
+                <div class="rounded-md border border-indigo-200 dark:border-indigo-800 bg-indigo-50/60 dark:bg-indigo-950/30 p-4" data-draft-assistant>
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <p class="text-sm font-medium text-gray-900 dark:text-white">Draft assistant</p>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Suggests an excerpt, tags and a social description from the title and content. Nothing changes until you choose "Use this" and save.</p>
+                        </div>
+                        <button type="button" wire:click="suggest" wire:loading.attr="disabled" wire:target="suggest"
+                            class="shrink-0 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white text-sm rounded-md font-medium transition-colors duration-200">
+                            <span wire:loading.remove wire:target="suggest">Suggest</span>
+                            <span wire:loading wire:target="suggest">Thinking…</span>
+                        </button>
+                    </div>
+
+                    @if ($suggestionError)
+                        <p class="mt-3 text-sm text-red-600 dark:text-red-400" role="alert">{{ $suggestionError }}</p>
+                    @endif
+
+                    @if ($suggestions)
+                        <dl class="mt-4 space-y-4">
+                            <div>
+                                <dt class="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Excerpt</dt>
+                                <dd class="mt-1 flex items-start justify-between gap-3">
+                                    <p class="text-sm text-gray-800 dark:text-gray-200">{{ $suggestions['excerpt'] }}</p>
+                                    <button type="button" wire:click="useSuggestedExcerpt" class="shrink-0 text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline">Use this</button>
+                                </dd>
+                            </div>
+                            <div>
+                                <dt class="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Tags</dt>
+                                <dd class="mt-1 flex items-start justify-between gap-3">
+                                    <p class="flex flex-wrap gap-1.5">
+                                        @foreach ($suggestions['tags'] as $suggestedTag)
+                                            <span @class([
+                                                'rounded-full px-2 py-0.5 text-xs',
+                                                'bg-gray-200 text-gray-800 dark:bg-gray-700 dark:text-gray-200' => in_array($suggestedTag, $availableTags, true),
+                                                'bg-amber-100 text-amber-900 dark:bg-amber-900/50 dark:text-amber-200' => ! in_array($suggestedTag, $availableTags, true),
+                                            ])>{{ $suggestedTag }}@unless (in_array($suggestedTag, $availableTags, true)) (new)@endunless</span>
+                                        @endforeach
+                                    </p>
+                                    <button type="button" wire:click="useSuggestedTags" class="shrink-0 text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline">Use this</button>
+                                </dd>
+                            </div>
+                            <div x-data="{ copied: false }">
+                                <dt class="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Social description</dt>
+                                <dd class="mt-1 flex items-start justify-between gap-3">
+                                    <p class="text-sm text-gray-800 dark:text-gray-200">{{ $suggestions['social_description'] }}</p>
+                                    <button type="button" @click="navigator.clipboard.writeText(@js($suggestions['social_description'])); copied = true; setTimeout(() => copied = false, 2000)"
+                                        class="shrink-0 text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
+                                        <span x-show="!copied">Copy</span><span x-show="copied" x-cloak>Copied</span>
+                                    </button>
+                                </dd>
+                            </div>
+                        </dl>
+                    @endif
+                </div>
+            @endif
+
             <!-- Excerpt -->
             <div>
                 <label for="excerpt" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
