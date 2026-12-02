@@ -5,6 +5,7 @@
     'socialImageAlt' => null,
     'socialType' => 'website',
     'publishedAt' => null,
+    'jsonLd' => null,
 ])
 
 @php
@@ -55,6 +56,10 @@
     <meta name="twitter:description" content="{{ $description }}">
     <meta name="twitter:image" content="{{ $socialImageUrl }}">
     <meta name="twitter:image:alt" content="{{ $socialImageAlt }}">
+    <link rel="alternate" type="application/rss+xml" title="Anders Learmonth — Blog" href="{{ route('feed') }}">
+    @if ($jsonLd)
+        <script type="application/ld+json">{!! json_encode($jsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+    @endif
     <link rel="manifest" href="/manifest.webmanifest">
     <script>document.documentElement.classList.add('js-motion')</script>
 
