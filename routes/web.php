@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\ImageUploadController;
 use App\Http\Controllers\BlogPostCardController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmailController;
+use App\Http\Controllers\SeoController;
 use App\Livewire\Admin\BlogEngagement;
 use App\Livewire\Admin\BlogPostForm;
 use App\Livewire\Admin\BlogPostList;
@@ -12,6 +13,7 @@ use App\Livewire\Admin\ContactMessageList;
 use App\Livewire\Admin\ImageConverter;
 use App\Livewire\Admin\ImageList;
 use App\Livewire\Admin\NewsletterSubscriberList;
+use App\Livewire\Admin\NowPageEditor;
 use App\Livewire\Admin\ProjectForm;
 use App\Livewire\Admin\ProjectList;
 use App\Livewire\Admin\ToolForm;
@@ -31,6 +33,10 @@ use App\Livewire\Tools;
 use Illuminate\Support\Facades\Route;
 
 // Public routes
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
+Route::get('/feed', [SeoController::class, 'feed'])->name('feed');
+Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
+
 Route::get('/', Home::class)->name('home');
 Route::get('/blog', Blog::class)->name('blog');
 Route::get('/blog/{post:slug}', BlogPost::class)->name('blog.post');
@@ -63,6 +69,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/tools', ToolList::class)->name('tools.index');
     Route::get('/tools/create', ToolForm::class)->name('tools.create');
     Route::get('/tools/{toolId}/edit', ToolForm::class)->name('tools.edit');
+
+    Route::get('/now', NowPageEditor::class)->name('now.edit');
 
     Route::get('/contact-messages', ContactMessageList::class)->name('contact-messages.index');
 

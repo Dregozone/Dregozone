@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Models\BlogPost as BlogPostModel;
 use App\Models\UserBlogRead;
 use App\Support\PostContent;
+use App\Support\StructuredData;
 use App\Support\ViewCounter;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
@@ -118,6 +119,7 @@ class BlogPost extends Component
             'socialImage' => $socialCardUrl,
             'socialImageAlt' => $socialCardUrl ? $this->post->title : null,
             'publishedAt' => $this->post->published_at?->toIso8601String(),
+            'jsonLd' => StructuredData::blogPost($this->post),
         ]);
     }
 }
