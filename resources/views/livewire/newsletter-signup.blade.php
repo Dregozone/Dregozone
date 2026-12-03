@@ -7,8 +7,8 @@
                 </svg>
             </div>
             <div>
-                <p class="font-medium text-ink">You're subscribed!</p>
-                <p class="mt-1 text-sm text-mute">Thanks — I'll only send something worth opening.</p>
+                <p class="font-medium text-ink">Almost there: check your inbox.</p>
+                <p class="mt-1 text-sm text-mute">I've sent a link to confirm your address. Nothing arrives until you click it.</p>
             </div>
         </div>
     @else
@@ -56,7 +56,7 @@
                     @enderror
                 </div>
             @endif
-            <p class="font-mono text-[11px] text-dim">No spam, ever. Unsubscribe any time.</p>
+            <p class="font-mono text-[11px] text-dim">{{ config('newsletter.frequency') }} No spam, ever.</p>
         </form>
     @endif
 </div>

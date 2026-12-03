@@ -43,10 +43,11 @@ class DailyStatsController extends Controller
                 'active_30d' => User::query()->where('last_active_at', '>=', now()->subDays(30))->count(),
             ],
             'newsletter_signups' => NewsletterSubscriber::query()
+                ->active()
                 ->whereBetween('created_at', [$start, $end])
                 ->whereNull('unsubscribed_at')
-                ->where('is_subscribed', true)
                 ->count(),
+            'newsletter_subscribers' => NewsletterSubscriber::query()->active()->count(),
             'contact_messages' => ContactMessage::query()->whereBetween('created_at', [$start, $end])->count(),
         ]);
     }

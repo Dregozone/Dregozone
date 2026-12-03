@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\NewsletterSubscriber;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 class EmailController extends Controller
 {
@@ -44,9 +45,28 @@ class EmailController extends Controller
         ]);
     }
 
+    /**
+     * One-click unsubscribe from a mail client (List-Unsubscribe-Post). Answers without a page.
+     */
+    public function oneClickUnsubscribe(Request $request): Response
+    {
+        $subscriber = NewsletterSubscriber::where('email', (string) $request->query('email'))->first();
+        $key = (string) $request->query('key');
+
+        if (! $subscriber || $key === '' || ! hash_equals($subscriber->secret_key, $key)) {
+            return response('Invalid unsubscribe link.', 404);
+        }
+
+        if ($subscriber->is_subscribed) {
+            $subscriber->unsubscribe();
+        }
+
+        return response('Unsubscribed.', 200);
+    }
+
     public function exportActiveSubscribers(): JsonResponse
     {
-        $emails = NewsletterSubscriber::where('is_subscribed', true)
+        $emails = NewsletterSubscriber::active()
             ->orderBy('subscribed_at', 'desc')
             ->pluck('email');
 

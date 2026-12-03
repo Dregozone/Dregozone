@@ -37,6 +37,12 @@
         </div>
     </x-aurora.page-header>
 
+    <section class="px-6">
+        <div class="mx-auto max-w-4xl">
+            <livewire:admin.newsletter-send-panel :post="$post" :key="'newsletter-send-'.$post->id" />
+        </div>
+    </section>
+
     <div class="relative px-6 py-14 lg:py-20">
         <div class="mx-auto max-w-3xl">
             @if ($post->image)
