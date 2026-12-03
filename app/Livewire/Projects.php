@@ -7,7 +7,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-#[Layout('components.layouts.main')]
+#[Layout('components.layouts.main', ['description' => 'Projects by Anders Learmonth: Laravel products, local AI experiments and side projects, with what each one does and the stack behind it.'])]
 #[Title('Projects')]
 class Projects extends Component
 {
