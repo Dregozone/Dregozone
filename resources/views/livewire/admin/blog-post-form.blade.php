@@ -15,6 +15,22 @@
             </a>
         </div>
 
+        @if ($isEditing && $post->exists)
+            @php $canonicalUrl = route('blog.post', $post); @endphp
+            <div x-data="{ copied: false }" class="mb-8 rounded-md border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 p-4" data-canonical-url>
+                <p class="text-sm font-medium text-gray-700 dark:text-gray-300">Canonical URL</p>
+                <div class="mt-2 flex items-center gap-2">
+                    <input type="text" readonly value="{{ $canonicalUrl }}" aria-label="Canonical URL" @focus="$event.target.select()"
+                        class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white font-mono text-sm">
+                    <button type="button" @click="navigator.clipboard.writeText(@js($canonicalUrl)); copied = true; setTimeout(() => copied = false, 2000)"
+                        class="shrink-0 px-3 py-2 rounded-md border border-gray-300 dark:border-gray-600 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">
+                        <span x-show="!copied">Copy</span><span x-show="copied" x-cloak>Copied</span>
+                    </button>
+                </div>
+                <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">Use this as the canonical URL when cross-posting. Changing the title changes the URL.</p>
+            </div>
+        @endif
+
         <form wire:submit="save" class="space-y-8">
             <!-- Title -->
             <div>

@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Models\BlogPost;
 use App\Models\Project;
 use App\Models\Tool;
+use App\Support\StructuredData;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\File;
 use Livewire\Attributes\Layout;
@@ -40,6 +41,8 @@ class Home extends Component
             'heroRecipe' => $this->heroRecipe(),
             'lifeOsStats' => $this->lifeOsStats(),
             'lifeOsImages' => $this->lifeOsImages(),
+        ])->layoutData([
+            'jsonLd' => StructuredData::person(),
         ]);
     }
 

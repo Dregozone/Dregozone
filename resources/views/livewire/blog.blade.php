@@ -66,5 +66,7 @@
         </div>
     </section>
 
-    <x-aurora.newsletter heading="Get new posts in your inbox." description="No spam, ever. Just occasional updates when I publish something worth reading." />
+    <x-aurora.newsletter heading="Get new posts in your inbox." description="No spam, ever. Just occasional updates when I publish something worth reading.">
+        Prefer a feed reader? <a href="{{ route('feed') }}" class="text-glow-teal underline-offset-4 hover:underline">Subscribe by RSS</a>.
+    </x-aurora.newsletter>
 </div>

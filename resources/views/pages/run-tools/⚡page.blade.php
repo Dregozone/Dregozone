@@ -2,9 +2,10 @@
 
 use Dregozone\RunTools\PaceCalculator;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Title;
 use Livewire\Component;
 
-new #[Layout('components.layouts.main')] class extends Component
+new #[Layout('components.layouts.main', ['description' => 'Free running pace calculator: enter a distance and finish time to get the pace per kilometre or per mile you need to hold.'])] #[Title('Pace Calculator')] class extends Component
 {
     public int $distanceKm = 0;
     public int $distanceM = 0;
