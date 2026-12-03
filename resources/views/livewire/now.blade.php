@@ -9,6 +9,12 @@
                 Read the blog <span class="transition-transform duration-500 group-hover:translate-x-1" aria-hidden="true">→</span>
             </a>
         </div>
+
+        @if ($lastUpdatedAt)
+            <p class="mt-6 font-mono text-xs text-mute" data-now-last-updated>
+                Last updated <time datetime="{{ $lastUpdatedAt->toDateString() }}">{{ $lastUpdatedAt->timezone('Europe/London')->format('j F Y') }}</time>
+            </p>
+        @endif
     </x-aurora.page-header>
 
     {{-- =====================================================================
