@@ -48,6 +48,7 @@ class DailyStatsController extends Controller
                 ->where('is_subscribed', true)
                 ->count(),
             'contact_messages' => ContactMessage::query()->whereBetween('created_at', [$start, $end])->count(),
+            'unanswered_work_requests' => ContactMessage::query()->unansweredWorkRequests()->count(),
         ]);
     }
 }

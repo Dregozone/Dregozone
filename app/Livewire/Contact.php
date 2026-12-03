@@ -4,10 +4,14 @@ namespace App\Livewire;
 
 use App\Livewire\Concerns\VerifiesTurnstile;
 use App\Mail\AdminNotifier;
+use App\Mail\ContactAcknowledgement;
 use App\Models\ContactMessage;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
+use Throwable;
 
 #[Layout('components.layouts.main')]
 #[Title('Contact')]
@@ -64,11 +68,31 @@ class Contact extends Component
         ]);
 
         $adminNotifier->notifyOfContactMessage($contactMessage);
+        $this->acknowledge($contactMessage);
 
         $this->reset(['name', 'email', 'subject', 'message', 'budget', 'timeline', 'projectType']);
         $this->type = 'general';
 
         session()->flash('message', 'Thank you for your message! I\'ll get back to you soon.');
+    }
+
+    /**
+     * Queue a confirmation to the sender, at most once per address per throttle window, so the
+     * form can't be used to flood someone else's inbox. A mail failure never fails the form.
+     */
+    protected function acknowledge(ContactMessage $contactMessage): void
+    {
+        $key = 'contact-acknowledgement:'.hash('sha256', mb_strtolower(trim($contactMessage->email)));
+        $decaySeconds = (int) config('contact.acknowledgement_throttle_minutes', 60) * 60;
+
+        RateLimiter::attempt($key, 1, function () use ($contactMessage): void {
+            try {
+                Mail::to($contactMessage->email, $contactMessage->name)
+                    ->queue(new ContactAcknowledgement($contactMessage));
+            } catch (Throwable $exception) {
+                report($exception);
+            }
+        }, $decaySeconds);
     }
 
     public function render()
