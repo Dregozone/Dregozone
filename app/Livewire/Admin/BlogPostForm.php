@@ -4,6 +4,9 @@ namespace App\Livewire\Admin;
 
 use App\Models\BlogPost;
 use App\Models\Tag;
+use App\Support\DraftAssistant\DraftAssistant;
+use App\Support\DraftAssistant\DraftAssistantException;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Livewire\Attributes\Layout;
@@ -35,6 +38,13 @@ class BlogPostForm extends Component
     public string $newTagName = '';
 
     public bool $showNewTagInput = false;
+
+    /** @var array{excerpt: string, tags: list<string>, social_description: string}|null */
+    public ?array $suggestions = null;
+
+    public ?string $suggestionError = null;
+
+    public const SUGGEST_PER_MINUTE = 6;
 
     protected $rules = [
         'title' => 'required|min:3|max:255',
@@ -88,9 +98,78 @@ class BlogPostForm extends Component
         $this->showNewTagInput = false;
     }
 
+    /**
+     * Ask the draft assistant for an excerpt, tags and a social description. Nothing is filled in
+     * or saved: suggestions appear beside the fields until the admin uses one and saves.
+     */
+    public function suggest(DraftAssistant $assistant): void
+    {
+        abort_unless(auth()->user()?->isAdmin(), 403);
+
+        $this->suggestions = null;
+        $this->suggestionError = null;
+
+        if (! DraftAssistant::isConfigured()) {
+            return;
+        }
+
+        if (blank($this->title) || blank(strip_tags((string) $this->content))) {
+            $this->suggestionError = 'Add a title and some content first.';
+
+            return;
+        }
+
+        $key = 'draft-assistant:'.auth()->id();
+
+        if (RateLimiter::tooManyAttempts($key, self::SUGGEST_PER_MINUTE)) {
+            $this->suggestionError = 'Too many suggestions in a row. Try again in '.RateLimiter::availableIn($key).' seconds.';
+
+            return;
+        }
+
+        RateLimiter::hit($key, 60);
+
+        try {
+            $this->suggestions = $assistant->suggest((string) $this->title, (string) $this->content)->toArray();
+        } catch (DraftAssistantException $exception) {
+            $this->suggestionError = $exception->getMessage();
+        }
+    }
+
+    public function useSuggestedExcerpt(): void
+    {
+        if (filled($this->suggestions['excerpt'] ?? null)) {
+            $this->excerpt = $this->suggestions['excerpt'];
+        }
+    }
+
+    /**
+     * Add the suggested tags to the post's tags. New tags only become Tag records when the post is saved.
+     */
+    public function useSuggestedTags(): void
+    {
+        foreach ($this->suggestions['tags'] ?? [] as $tag) {
+            if (! in_array($tag, $this->availableTags, true)) {
+                $this->availableTags[] = $tag;
+            }
+
+            if (! in_array($tag, $this->tags, true)) {
+                $this->tags[] = $tag;
+            }
+        }
+
+        sort($this->availableTags);
+    }
+
     public function save(): void
     {
         $this->validate();
+
+        foreach ($this->tags as $tag) {
+            if (! in_array($tag, Tag::allNames()->all(), true)) {
+                Tag::createFromName($tag);
+            }
+        }
 
         $this->post->title = $this->title;
         $this->post->slug = Str::slug($this->title);
@@ -115,6 +194,8 @@ class BlogPostForm extends Component
 
     public function render(): View
     {
-        return view('livewire.admin.blog-post-form');
+        return view('livewire.admin.blog-post-form', [
+            'assistantEnabled' => DraftAssistant::isConfigured(),
+        ]);
     }
 }
