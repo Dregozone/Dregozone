@@ -43,7 +43,7 @@ test('counts signups, newsletter and contact messages for the day', function () 
     User::factory()->create(['created_at' => '2026-10-11 22:59:59']);
     User::factory()->create(['created_at' => '2026-10-12 23:00:00']);
 
-    NewsletterSubscriber::create(['email' => 'a@example.com', 'is_subscribed' => true, 'subscribed_at' => now()])
+    NewsletterSubscriber::create(['email' => 'a@example.com', 'is_subscribed' => true, 'subscribed_at' => now(), 'confirmed_at' => now()])
         ->forceFill(['created_at' => '2026-10-12 09:00:00'])->save();
     NewsletterSubscriber::create(['email' => 'b@example.com', 'is_subscribed' => false, 'subscribed_at' => now(), 'unsubscribed_at' => now()])
         ->forceFill(['created_at' => '2026-10-12 09:00:00'])->save();

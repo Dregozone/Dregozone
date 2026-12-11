@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Models\NewsletterSend;
 use App\Models\NewsletterSubscriber;
 use Illuminate\View\View;
 use Livewire\Attributes\Layout;
@@ -33,10 +34,11 @@ class NewsletterSubscriberList extends Component
     {
         $threeMonthsAgo = now()->subMonths(3);
 
-        $totalActive = NewsletterSubscriber::where('is_subscribed', true)->count();
+        $totalActive = NewsletterSubscriber::active()->count();
+        $totalPending = NewsletterSubscriber::pending()->count();
         $totalInactive = NewsletterSubscriber::where('is_subscribed', false)->count();
         $total = $totalActive + $totalInactive;
-        $newSubscribers = NewsletterSubscriber::where('is_subscribed', true)
+        $newSubscribers = NewsletterSubscriber::active()
             ->where('subscribed_at', '>=', $threeMonthsAgo)
             ->count();
         $recentUnsubscribed = NewsletterSubscriber::where('is_subscribed', false)
@@ -51,7 +53,9 @@ class NewsletterSubscriberList extends Component
         }
 
         if ($this->status === 'subscribed') {
-            $query->where('is_subscribed', true);
+            $query->active();
+        } elseif ($this->status === 'pending') {
+            $query->pending();
         } elseif ($this->status === 'unsubscribed') {
             $query->where('is_subscribed', false);
         }
@@ -64,6 +68,8 @@ class NewsletterSubscriberList extends Component
         return view('livewire.admin.newsletter-subscriber-list', [
             'subscribers' => $subscribers,
             'totalActive' => $totalActive,
+            'totalPending' => $totalPending,
+            'sends' => NewsletterSend::with('post:id,title,slug')->latest()->take(20)->get(),
             'newSubscribers' => $newSubscribers,
             'activePercentage' => $activePercentage,
             'recentUnsubscribed' => $recentUnsubscribed,

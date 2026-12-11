@@ -56,7 +56,7 @@ test('admin newsletter list can search by email', function () {
 test('admin newsletter list shows active subscription stats', function () {
     $this->actingAs(newsletterAdminUser());
 
-    NewsletterSubscriber::create(['email' => 'active@example.com', 'is_subscribed' => true, 'subscribed_at' => now()]);
+    NewsletterSubscriber::create(['email' => 'active@example.com', 'is_subscribed' => true, 'subscribed_at' => now(), 'confirmed_at' => now()]);
 
     Livewire::test(NewsletterSubscriberList::class)->assertViewHas('totalActive');
 });
@@ -64,7 +64,7 @@ test('admin newsletter list shows active subscription stats', function () {
 test('admin newsletter list filters by subscribed status', function () {
     $this->actingAs(newsletterAdminUser());
 
-    NewsletterSubscriber::create(['email' => 'active-member@example.com', 'is_subscribed' => true, 'subscribed_at' => now()]);
+    NewsletterSubscriber::create(['email' => 'active-member@example.com', 'is_subscribed' => true, 'subscribed_at' => now(), 'confirmed_at' => now()]);
     NewsletterSubscriber::create([
         'email' => 'opted-out@example.com',
         'is_subscribed' => false,
@@ -81,7 +81,7 @@ test('admin newsletter list filters by subscribed status', function () {
 test('admin newsletter list filters by unsubscribed status', function () {
     $this->actingAs(newsletterAdminUser());
 
-    NewsletterSubscriber::create(['email' => 'active-member@example.com', 'is_subscribed' => true, 'subscribed_at' => now()]);
+    NewsletterSubscriber::create(['email' => 'active-member@example.com', 'is_subscribed' => true, 'subscribed_at' => now(), 'confirmed_at' => now()]);
     NewsletterSubscriber::create([
         'email' => 'opted-out@example.com',
         'is_subscribed' => false,
@@ -104,7 +104,7 @@ test('export active subscribers returns json response', function () {
 test('export json contains only subscribed emails', function () {
     $this->actingAs(newsletterAdminUser());
 
-    NewsletterSubscriber::create(['email' => 'active@example.com', 'is_subscribed' => true, 'subscribed_at' => now()]);
+    NewsletterSubscriber::create(['email' => 'active@example.com', 'is_subscribed' => true, 'subscribed_at' => now(), 'confirmed_at' => now()]);
     NewsletterSubscriber::create([
         'email' => 'inactive@example.com',
         'is_subscribed' => false,

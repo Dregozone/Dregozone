@@ -3,7 +3,7 @@
 namespace App\Livewire;
 
 use App\Livewire\Concerns\VerifiesTurnstile;
-use App\Models\NewsletterSubscriber;
+use App\Newsletter\SubscriptionService;
 use Livewire\Component;
 
 class NewsletterSignup extends Component
@@ -17,20 +17,19 @@ class NewsletterSignup extends Component
     public $subscribed = false;
 
     protected $rules = [
-        'email' => 'required|email|unique:newsletter_subscribers,email',
+        'email' => 'required|email|max:255',
         'name' => 'nullable|min:2|max:255',
     ];
 
-    public function subscribe()
+    /**
+     * Start a double opt-in. The reply is the same whether or not the address is already on the list.
+     */
+    public function subscribe(SubscriptionService $subscriptions)
     {
         $this->validate();
         $this->verifyTurnstile();
 
-        NewsletterSubscriber::create([
-            'email' => $this->email,
-            'name' => $this->name,
-            'subscribed_at' => now(),
-        ]);
+        $subscriptions->subscribe($this->email, $this->name, request()->ip());
 
         $this->subscribed = true;
         $this->reset(['email', 'name']);
