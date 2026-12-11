@@ -49,6 +49,7 @@ class DailyStatsController extends Controller
                 ->count(),
             'newsletter_subscribers' => NewsletterSubscriber::query()->active()->count(),
             'contact_messages' => ContactMessage::query()->whereBetween('created_at', [$start, $end])->count(),
+            'unanswered_work_requests' => ContactMessage::query()->unansweredWorkRequests()->count(),
         ]);
     }
 }
