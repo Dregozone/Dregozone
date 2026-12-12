@@ -1,192 +1,89 @@
-# Professional Developer Portfolio Website
+# Dregozone: portfolio and blog
 
-A modern, professional portfolio website built with Laravel 13 and Livewire, designed to showcase web development skills and attract potential clients.
+The personal site of Anders Learmonth: a portfolio, blog, `/now` page and small tools, with a single-admin back office.
 
-## Features
+## Stack
 
-### 🏠 **Home Page**
-- Stunning hero section with animated background elements
-- Featured projects showcase
-- Recent blog posts display
-- Prominent newsletter signup
-- Services section highlighting expertise
-- Call-to-action sections
+- **Laravel 13** on PHP 8.4+
+- **Livewire 4** (class components, plus a single-file page for `/run-tools`), Alpine.js
+- **Flux and Flux Pro** UI components, Tailwind CSS 4, built with Vite
+- **Auth:** the Laravel Livewire starter kit's own Livewire auth pages (`app/Livewire/Auth`): login, register, password reset, email verification. No Breeze, Jetstream or Fortify.
+- **Database:** SQLite locally and in tests; MySQL in production
+- **Mail:** Resend
+- **Tests:** Pest 5
 
-### 📝 **Blog System**
-- Full blog with search and filtering capabilities
-- Tag-based categorization
-- Individual blog post pages with related posts
-- View tracking and analytics
-- Admin interface for content management
+## What's on the site
 
-### 💼 **Project Showcase**
-- Featured projects with technology tags
-- Project status tracking (completed, in progress, archived)
-- GitHub integration
-- Live demo links
+### Public
 
-### 📧 **Contact & Work Requests**
-- Professional contact form
-- Work request submission with budget and timeline fields
-- Multiple inquiry types (general, work request, partnership)
-- Form validation and success messages
+| Path | What it is |
+|---|---|
+| `/` | Home: hero, featured projects, recent posts, and a replay of a real, redacted Claude Code session |
+| `/blog`, `/blog/{slug}` | Blog with search, tag filter and sorting; reading time, read/unread marks for signed-in users, view counting |
+| `/blog/{slug}/card.jpg` | Generated social card (link preview image) for each post |
+| `/now` | What I'm working on now, edited in the admin |
+| `/projects` | Portfolio projects with technologies and status |
+| `/tools` | Small free tools, in the order set in the admin |
+| `/run-tools` | Running pace calculator (from the `dregozone/run-tools` package) |
+| `/contact` | Contact and work-request form, protected by Cloudflare Turnstile; senders get an acknowledgement email |
+| `/privacy-policy` | Privacy policy |
+| `/feed`, `/sitemap.xml`, `/robots.txt` | RSS feed and SEO files |
 
-### 📬 **Newsletter System**
-- Email subscription management
-- Prominent signup forms throughout the site
-- Success state handling
-- GDPR-compliant messaging
+The newsletter signup uses double opt-in (`/newsletter/confirm/...`), and every email carries one-click unsubscribe (`/emails/unsubscribe`).
 
-### 🔧 **Admin Interface**
-- Secure admin-only access
-- Blog post management (create, edit, delete, publish)
-- Content preview and status management
-- User-friendly interface
+### Admin (`/admin`, one admin account only; everyone else gets 403)
 
-## Technology Stack
+- **Blog posts:** create, edit, preview, publish; an optional AI draft assistant (any OpenAI-compatible endpoint, set by `AI_ASSIST_URL` and `AI_ASSIST_MODEL`)
+- **Blog engagement:** who viewed and read which posts
+- **Projects** and **tools:** create, edit, delete, order
+- **`/now` page** editor
+- **Contact messages:** triage by status
+- **Newsletter:** subscribers, JSON export, and sending a post to confirmed subscribers
+- **Image library:** upload images once and pick them for posts, projects and tools; an image-to-base64 converter
 
-- **Backend**: Laravel 13
-- **Frontend**: Livewire 3, Alpine.js
-- **Styling**: Tailwind CSS
-- **Database**: SQLite (development), MySQL/PostgreSQL (production)
-- **Authentication**: Laravel Breeze
-- **File Uploads**: Laravel Storage
+### Signed-in users
 
-## Installation
+Profile, password, appearance and newsletter settings under `/settings`.
 
-1. **Clone the repository**
-   ```bash
-   git clone <repository-url>
-   cd dregozone
-   ```
+## API
 
-2. **Install PHP dependencies**
-   ```bash
-   composer install
-   ```
+- `GET /api/stats/daily?date=YYYY-MM-DD` (`Authorization: Bearer` with `STATS_TOKEN`): sign-ups, logins, active users, newsletter and contact counts for one day (yesterday, London time, by default). Life OS reads this.
+- `GET /api/{API_KEY}/contactMessages`: open contact messages.
 
-3. **Install Node.js dependencies**
-   ```bash
-   npm install
-   ```
+## Console commands
 
-4. **Environment setup**
-   ```bash
-   cp .env.example .env
-   php artisan key:generate
-   ```
+| Command | What it does |
+|---|---|
+| `backup:email-db` | Back up the database and email it (to `BACKUP_RECIPIENT_EMAIL`) |
+| `contact:remind-unanswered` | Email the admin about work requests unanswered after 48 hours (scheduled daily, 08:45 London) |
+| `agent-session:import` | Import a curated, redacted Claude Code session for the home page replay (saved to `resources/data/agent-sessions`) |
+| `blog:report-duplicate-views` | Report blog views that look like repeats (reports only) |
 
-5. **Database setup**
-   ```bash
-   php artisan migrate
-   php artisan db:seed
-   ```
+Scheduled commands need `php artisan schedule:run` in the server's cron, every minute.
 
-6. **Build assets**
-   ```bash
-   npm run build
-   ```
+## Running it locally
 
-7. **Start the development server**
-   ```bash
-   php artisan serve
-   ```
+```bash
+composer install          # Flux Pro needs credentials for composer.fluxui.dev
+npm install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+php artisan db:seed --class=DemoContentSeeder   # optional: realistic demo content (refuses to run in production)
+npm run build                # or: composer run dev
+php artisan serve
+```
 
-## Usage
+Optional `.env` settings: `ADMIN_NOTIFY_EMAIL` (sign-up and contact emails), `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`, `STATS_TOKEN`, `BACKUP_RECIPIENT_EMAIL`, `AI_ASSIST_URL` and `AI_ASSIST_MODEL`.
 
-### Public Pages
-- **Home**: `/` - Main landing page
-- **Blog**: `/blog` - Blog listing with search and filters
-- **Blog Post**: `/blog/{slug}` - Individual blog post
-- **Contact**: `/contact` - Contact form and work requests
+## Tests
 
-### Admin Pages (Authentication Required)
-- **Blog Management**: `/admin/blog` - Manage blog posts
-- **Create Post**: `/admin/blog/create` - Create new blog post
-- **Edit Post**: `/admin/blog/{id}/edit` - Edit existing post
+```bash
+php artisan test --compact
+```
 
-### Authentication
-- **Login**: `/login`
-- **Register**: `/register`
-- **Dashboard**: `/dashboard` (after login)
+`docs/test-plan.md` lists the user stories and test cases.
 
-## Customization
+## Claude Code cloud sessions
 
-### Content Management
-1. **Blog Posts**: Use the admin interface at `/admin/blog`
-2. **Projects**: Edit `database/seeders/ProjectSeeder.php` and re-run seeds
-3. **Newsletter**: Manage subscribers through the database
-4. **Contact Messages**: View submissions in the database
-
-### Styling
-- Modify Tailwind classes in the Blade templates
-- Update color schemes in `resources/css/app.css`
-- Customize components in `resources/views/livewire/`
-
-### Configuration
-- Update site information in `config/app.php`
-- Modify email settings in `config/mail.php`
-- Configure file uploads in `config/filesystems.php`
-
-## Database Schema
-
-### Blog Posts
-- `title`, `slug`, `excerpt`, `content`
-- `featured_image`, `tags` (JSON)
-- `status` (draft/published), `published_at`
-- `views` counter
-
-### Projects
-- `title`, `description`, `image`
-- `url`, `github_url`, `technologies` (JSON)
-- `status` (in_progress/completed/archived)
-- `featured`, `order`
-
-### Newsletter Subscribers
-- `email`, `name`, `is_active`
-- `subscribed_at`, `unsubscribed_at`
-
-### Contact Messages
-- `name`, `email`, `subject`, `message`
-- `type` (work_request/general/partnership)
-- `status` (new/read/replied/archived)
-- `metadata` (JSON for additional fields)
-
-## Deployment
-
-### Production Requirements
-- PHP 8.4+
-- Composer
-- Node.js & npm
-- Web server (Apache/Nginx)
-- Database (MySQL/PostgreSQL)
-
-### Deployment Steps
-1. Set up production environment
-2. Configure `.env` for production
-3. Run `composer install --optimize-autoloader --no-dev`
-4. Run `npm run build`
-5. Set up database and run migrations
-6. Configure web server
-7. Set up SSL certificate
-8. Configure file uploads and storage
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Test thoroughly
-5. Submit a pull request
-
-## License
-
-This project is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
-
-## Support
-
-For support or questions, please contact the developer or create an issue in the repository.
-
----
-
-**Built with ❤️ using Laravel and Livewire** 
+`.claude/hooks/cloud-setup.sh` runs when a Claude Code cloud session starts (only when `CLAUDE_CODE_REMOTE=true`): it checks PHP and its extensions, runs `composer install` and `npm ci`, generates an app key and builds the front end, and prints a one-line summary starting "Cloud setup (Life OS)". `CLAUDE.md` describes how cloud sessions work on issues.
