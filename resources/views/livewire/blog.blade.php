@@ -23,6 +23,17 @@
                             @endforeach
                         </select>
                     </label>
+                    @if ($seriesOptions->isNotEmpty())
+                        <label>
+                            <span class="sr-only">Filter by series</span>
+                            <select wire:model.live="series" class="aurora-input lg:w-48">
+                                <option value="">All series</option>
+                                @foreach ($seriesOptions as $seriesOption)
+                                    <option value="{{ $seriesOption->slug }}">{{ $seriesOption->title }}</option>
+                                @endforeach
+                            </select>
+                        </label>
+                    @endif
                     <label>
                         <span class="sr-only">Sort posts</span>
                         <select wire:model.live="sortBy" class="aurora-input lg:w-44">
@@ -33,6 +44,14 @@
                     </label>
                 </div>
             </div>
+
+            @if ($activeSeries)
+                <div class="mb-8 flex flex-wrap items-center gap-3 font-mono text-xs text-mute" data-active-series>
+                    <span>series:</span>
+                    <a href="{{ route('blog.series', $activeSeries) }}" class="text-glow-cyan underline-offset-4 hover:underline">{{ $activeSeries->title }}</a>
+                    <button wire:click="$set('series', '')" class="text-dim transition-colors hover:text-ink">clear ↺</button>
+                </div>
+            @endif
 
             <div wire:loading.class="opacity-50" class="transition-opacity duration-300">
                 @if ($posts->count() > 0)
@@ -49,14 +68,14 @@
                     <div class="aurora-glass rounded-2xl px-6 py-16 text-center">
                         <p class="font-mono text-sm text-dim">// 0 results</p>
                         <p class="mt-3 text-lg text-mute">
-                            @if ($search || $tag)
+                            @if ($search || $tag || $series)
                                 No posts found matching your criteria.
                             @else
                                 No blog posts yet. Check back soon!
                             @endif
                         </p>
-                        @if ($search || $tag)
-                            <button wire:click="$set('search', ''); $set('tag', '')" class="mt-6 font-mono text-xs text-glow-cyan transition-colors hover:text-ink">
+                        @if ($search || $tag || $series)
+                            <button wire:click="$set('search', ''); $set('tag', ''); $set('series', '')" class="mt-6 font-mono text-xs text-glow-cyan transition-colors hover:text-ink">
                                 clear filters ↺
                             </button>
                         @endif

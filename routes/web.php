@@ -17,10 +17,13 @@ use App\Livewire\Admin\NewsletterSubscriberList;
 use App\Livewire\Admin\NowPageEditor;
 use App\Livewire\Admin\ProjectForm;
 use App\Livewire\Admin\ProjectList;
+use App\Livewire\Admin\SeriesForm;
+use App\Livewire\Admin\SeriesList;
 use App\Livewire\Admin\ToolForm;
 use App\Livewire\Admin\ToolList;
 use App\Livewire\Blog;
 use App\Livewire\BlogPost;
+use App\Livewire\BlogSeries;
 use App\Livewire\Contact;
 use App\Livewire\Home;
 use App\Livewire\Now;
@@ -41,6 +44,7 @@ Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
 
 Route::get('/', Home::class)->name('home');
 Route::get('/blog', Blog::class)->name('blog');
+Route::get('/blog/series/{series:slug}', BlogSeries::class)->name('blog.series');
 Route::get('/blog/{post:slug}', BlogPost::class)->name('blog.post');
 Route::get('/blog/{post:slug}/card.jpg', BlogPostCardController::class)->name('blog.post.card');
 Route::get('/contact', Contact::class)->name('contact');
@@ -76,6 +80,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/tools', ToolList::class)->name('tools.index');
     Route::get('/tools/create', ToolForm::class)->name('tools.create');
     Route::get('/tools/{toolId}/edit', ToolForm::class)->name('tools.edit');
+
+    Route::get('/series', SeriesList::class)->name('series.index');
+    Route::get('/series/create', SeriesForm::class)->name('series.create');
+    Route::get('/series/{seriesId}/edit', SeriesForm::class)->name('series.edit');
 
     Route::get('/now', NowPageEditor::class)->name('now.edit');
 

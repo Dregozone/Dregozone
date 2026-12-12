@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
 
 class BlogPost extends Model
 {
@@ -24,6 +25,8 @@ class BlogPost extends Model
         'published_at',
         'content_updated_at',
         'views',
+        'series_id',
+        'series_order',
     ];
 
     protected $casts = [
@@ -31,6 +34,7 @@ class BlogPost extends Model
         'published_at' => 'datetime',
         'content_updated_at' => 'datetime',
         'views' => 'integer',
+        'series_order' => 'integer',
     ];
 
     /** Whole minutes to read the post, at about 230 words a minute. */
@@ -63,6 +67,50 @@ class BlogPost extends Model
     {
         return $query->where('status', 'published')
             ->where('published_at', '<=', now());
+    }
+
+    public function series(): BelongsTo
+    {
+        return $this->belongsTo(Series::class);
+    }
+
+    /**
+     * Where this post sits in its series, counting live parts only: the series, its live parts in
+     * order, this post's 1-based position, and the live parts either side. Null when the post isn't
+     * in a series, or isn't live itself (so an unpublished part never shows series navigation).
+     *
+     * @return array{series: Series, parts: Collection<int, BlogPost>, position: int, total: int, previous: ?BlogPost, next: ?BlogPost}|null
+     */
+    public function seriesNavigation(): ?array
+    {
+        if (! $this->series_id || ! $this->series) {
+            return null;
+        }
+
+        $parts = $this->series->publishedPosts()->get(['id', 'title', 'slug', 'series_id', 'series_order', 'published_at']);
+        $index = $parts->search(fn (BlogPost $part) => $part->is($this));
+
+        if ($index === false) {
+            return null;
+        }
+
+        return [
+            'series' => $this->series,
+            'parts' => $parts,
+            'position' => $index + 1,
+            'total' => $parts->count(),
+            'previous' => $parts->get($index - 1),
+            'next' => $parts->get($index + 1),
+        ];
+    }
+
+    /** Reading order within a series: position, then publish date, then id. */
+    public function scopeOrderInSeries($query)
+    {
+        return $query->orderByRaw('series_order is null')
+            ->orderBy('series_order')
+            ->orderBy('published_at')
+            ->orderBy('id');
     }
 
     public function scopeFeatured($query)

@@ -213,6 +213,41 @@
                 </div>
             </div>
 
+            <!-- Series -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="md:col-span-2">
+                    <label for="series_id" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        Series
+                    </label>
+                    <select wire:model.live="series_id" id="series_id"
+                        class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+                        <option value="">Not in a series</option>
+                        @foreach ($seriesOptions as $seriesOption)
+                            <option value="{{ $seriesOption->id }}">{{ $seriesOption->title }}</option>
+                        @endforeach
+                    </select>
+                    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                        <a href="{{ route('admin.series.index') }}" target="_blank" class="underline">Manage series</a>
+                    </p>
+                    @error('series_id')
+                        <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                @if ($series_id)
+                    <div>
+                        <label for="series_order" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            Part number *
+                        </label>
+                        <input type="number" wire:model="series_order" id="series_order" min="1"
+                            class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+                        @error('series_order')
+                            <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+                        @enderror
+                    </div>
+                @endif
+            </div>
+
             <!-- Actions -->
             <div class="flex justify-end space-x-4 pt-6 border-t border-gray-200 dark:border-gray-700">
                 <a href="{{ route('admin.blog.index') }}"
