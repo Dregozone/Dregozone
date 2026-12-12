@@ -44,6 +44,12 @@ return [
         'key' => env('API_KEY'),
     ],
 
+    // Cloudflare Web Analytics (cookieless). The beacon loads only in production, on public pages,
+    // when a token is set: Cloudflare dashboard → Analytics & Logs → Web Analytics → the site's JS snippet.
+    'cloudflare_analytics' => [
+        'token' => env('CLOUDFLARE_ANALYTICS_TOKEN'),
+    ],
+
     'turnstile' => [
         'site_key' => env('TURNSTILE_SITE_KEY'),
         'secret_key' => env('TURNSTILE_SECRET_KEY'),
