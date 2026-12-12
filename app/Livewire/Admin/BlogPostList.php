@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Models\BlogPost;
+use App\Support\Freshness;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -21,6 +22,11 @@ class BlogPostList extends Component
     public $sortBy = 'latest';
 
     public function updatingSearch()
+    {
+        $this->resetPage();
+    }
+
+    public function updatingStatus()
     {
         $this->resetPage();
     }
@@ -55,9 +61,12 @@ class BlogPostList extends Component
             });
         }
 
-        if ($this->status) {
-            $query->where('status', $this->status);
-        }
+        match ($this->status) {
+            'published' => $query->published(),
+            'scheduled' => $query->scheduled(),
+            'draft' => $query->where('status', 'draft'),
+            default => null,
+        };
 
         switch ($this->sortBy) {
             case 'oldest':
@@ -77,6 +86,7 @@ class BlogPostList extends Component
 
         return view('livewire.admin.blog-post-list', [
             'posts' => $posts,
+            'freshness' => Freshness::summary(),
         ]);
     }
 }
