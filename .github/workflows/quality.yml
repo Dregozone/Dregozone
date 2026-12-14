@@ -1,0 +1,116 @@
+name: quality
+
+# Accessibility (axe-core) and performance budgets (Lighthouse CI) for the main public pages,
+# against a production-like build with demo content. Budgets live in lighthouserc.json.
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  a11y-and-lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    env:
+      APP_URL: http://127.0.0.1:8000
+      APP_DEBUG: "false"
+      DB_CONNECTION: sqlite
+      SESSION_DRIVER: file
+      CACHE_STORE: file
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: log
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup PHP 8.5
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: "8.5"
+          extensions: mbstring, xml, ctype, json, bcmath, curl, pdo, pdo_sqlite, gd
+          tools: composer:v2
+          coverage: none
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      # Same as tests.yml. Fail loudly rather than skip when the secrets aren't available
+      # (for example on a pull request from a fork).
+      - name: Add Flux Credentials Loaded From ENV
+        env:
+          FLUX_USERNAME: ${{ secrets.FLUX_USERNAME }}
+          FLUX_LICENSE_KEY: ${{ secrets.FLUX_LICENSE_KEY }}
+        run: |
+          if [ -z "$FLUX_USERNAME" ] || [ -z "$FLUX_LICENSE_KEY" ]; then
+            echo "::error::FLUX_USERNAME and FLUX_LICENSE_KEY secrets are needed to install Flux Pro."
+            exit 1
+          fi
+          composer config http-basic.composer.fluxui.dev "$FLUX_USERNAME" "$FLUX_LICENSE_KEY"
+
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --prefer-dist --optimize-autoloader
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Prepare the app with demo content
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          touch database/database.sqlite
+          php artisan migrate --no-interaction --force
+          php artisan db:seed --class=DemoContentSeeder --no-interaction
+          npm run build
+          php artisan optimize
+
+      # artisan serve sends everything uncompressed; production sits behind Cloudflare, which
+      # compresses. A small gzip proxy on :8000 in front of :8001 keeps the numbers realistic.
+      - name: Serve the app
+        run: |
+          PHP_CLI_SERVER_WORKERS=4 php artisan serve --host=127.0.0.1 --port=8001 > /tmp/serve.log 2>&1 &
+          UPSTREAM=http://127.0.0.1:8001 PORT=8000 node tests/perf/gzip-proxy.mjs > /tmp/proxy.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -fsS -o /dev/null http://127.0.0.1:8000/ && exit 0
+            sleep 1
+          done
+          echo "::error::The app didn't start."; cat /tmp/serve.log /tmp/proxy.log; exit 1
+
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Accessibility (axe-core)
+        run: npm run test:a11y
+        env:
+          BASE_URL: http://127.0.0.1:8000
+
+      - name: Lighthouse CI
+        run: npx --yes @lhci/cli@0.17.0 autorun
+
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci/reports
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Server logs on failure
+        if: failure()
+        run: tail -n 100 /tmp/serve.log /tmp/proxy.log storage/logs/*.log 2>/dev/null || true
