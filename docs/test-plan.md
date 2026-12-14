@@ -38,6 +38,7 @@ Dregozone is a Laravel 13 + Livewire 4 personal portfolio and blog website. It s
 - As an unauthenticated user, I want newsletter signup validation to reject duplicates so that I'm not re-registered.
 - As an unauthenticated user, I want to unsubscribe from the newsletter via email link so that I can opt out.
 - As an unauthenticated user, I want to view the privacy policy page so that I understand how my data is used.
+- As an unauthenticated user, I want the tools page to list tools in the order the admin set so that the most useful come first.
 - As an unauthenticated user, I want to be redirected to login when accessing admin routes so that protected areas are secured.
 
 ### Authenticated User (Subscriber)
@@ -66,6 +67,10 @@ Dregozone is a Laravel 13 + Livewire 4 personal portfolio and blog website. It s
 - As an admin user, I want to view newsletter subscribers so that I can manage the mailing list.
 - As an admin user, I want to export active subscribers as JSON so that I can use the data in other tools.
 - As an admin user, I want to access the image library and converter so that I can manage media.
+- As an admin user, I want to list, search, sort, create, edit and delete tools so that the public tools page stays current.
+- As an admin user, I want tool form validation to reject incomplete tools so that broken entries are not published.
+- As an admin user, I want to pick a library image for a post, project or tool, and clear it, so that I can reuse uploaded images.
+- As an admin user, I want the image converter to turn an image into base64 in my browser so that nothing is uploaded to the server.
 - As an admin user, I want an email for each new sign-up and contact message, with bursts summarised, so that I hear about them without opening the admin area.
 
 ---
@@ -287,6 +292,32 @@ Dregozone is a Laravel 13 + Livewire 4 personal portfolio and blog website. It s
 
 ---
 
+### 4.15 Admin Tools, Image Picker and Image Converter
+
+| Scenario | Type |
+|---|---|
+| Guests redirect to login from tool list, create and edit | Special |
+| Non-admin authenticated user gets 403 from tool list, create and edit | Special |
+| Admin views tool list, create and edit pages | Normal |
+| Editing a missing tool is a 404 | Invalid |
+| Tool list in set order by default; sortable by title | Normal |
+| Tool list search by title and description | Normal |
+| Tool deleted from the list | Normal |
+| Tool created, with and without a library image | Normal |
+| Tool form validation (title, description, url, order) | Invalid |
+| Existing tool loads into the form and saves changes | Normal |
+| Public tools page lists tools in set order, ties by title | Normal |
+| Pages embedding the image picker are admin-only | Special |
+| Image picker lists nothing until opened | Edge |
+| Image picker lists library images only, filters by search | Normal |
+| Image picker empty states | Edge |
+| Selecting an image sets the bound value and closes the picker | Normal |
+| Clearing the picker unsets the value | Normal |
+| Image converter: guest redirect, non-admin 403, admin sees image-only input | Special |
+| Image converter has no server-side upload | Normal |
+
+---
+
 ## 5. Test Plan Table
 
 | ID | Test Area | Test Case | Type | Expected Result | Pest Test Name |
@@ -439,3 +470,28 @@ Dregozone is a Laravel 13 + Livewire 4 personal portfolio and blog website. It s
 | T146 | Turnstile | Newsletter check fails | Invalid | Error on turnstileToken, nothing saved | `the newsletter signup is rejected when the turnstile check fails` |
 | T147 | Turnstile | Cloudflare unreachable | Invalid | Validation fails | `the turnstile rule fails when cloudflare cannot be reached` |
 | T148 | Turnstile | No secret key | Edge | Validation passes, no request sent | `the turnstile rule passes without a check when no secret key is set` |
+| T149 | Admin Tools | Guest redirect | Special | Redirect to /login | `guests are redirected to login from tool admin routes` |
+| T150 | Admin Tools | Non-admin forbidden | Special | 403 | `non-admin users are forbidden from tool admin routes` |
+| T151 | Admin Tools | Admin pages render | Normal | 200 OK | `admin can view the tool list, create and edit pages` |
+| T152 | Admin Tools | Missing tool | Invalid | 404 | `editing a tool that does not exist is a 404` |
+| T153 | Admin Tools | Default order | Normal | Ordered by `order` | `tool list is in set order by default` |
+| T154 | Admin Tools | Sort by title | Normal | Alphabetical | `tool list can sort by title` |
+| T155 | Admin Tools | Search | Normal | Only matches shown | `tool list can search by title and description` |
+| T156 | Admin Tools | Delete | Normal | Tool removed | `tool can be deleted from the list` |
+| T157 | Admin Tools | Create | Normal | Tool saved, redirect to list | `tool can be created` |
+| T158 | Admin Tools | Create with image | Normal | image_id saved | `tool can be created with an image from the library` |
+| T159 | Admin Tools | Validation | Invalid | Errors, nothing saved | `tool form validates its fields` |
+| T160 | Admin Tools | Edit | Normal | Changes saved, no duplicate | `tool form loads an existing tool and saves changes` |
+| T161 | Public Tools | Set order | Normal | Ordered by `order` | `public tools page lists tools in their set order` |
+| T162 | Public Tools | Tie-break | Edge | Ties by title | `public tools page breaks order ties by title` |
+| T163 | Image Picker | Access | Special | Embedding pages admin-only | `the pages that embed the image picker are admin only` |
+| T164 | Image Picker | Closed | Edge | No images loaded | `image picker lists nothing until it is opened` |
+| T165 | Image Picker | Library only | Normal | Pending images hidden | `image picker lists library images when opened, not pending ones` |
+| T166 | Image Picker | Search | Normal | Only matches shown | `image picker filters by search` |
+| T167 | Image Picker | Empty states | Edge | Empty and no-match messages | `image picker shows an empty state` |
+| T168 | Image Picker | Select | Normal | Value set, picker closed | `selecting an image sets the bound value and closes the picker` |
+| T169 | Image Picker | Clear | Normal | Value unset | `clearing the picker unsets the bound value` |
+| T170 | Image Converter | Guest | Special | Redirect to /login | `guests are redirected from the image converter` |
+| T171 | Image Converter | Non-admin | Special | 403 | `non-admin users are forbidden from the image converter` |
+| T172 | Image Converter | Admin | Normal | Image-only file input shown | `admin sees the image converter with an image-only file input` |
+| T173 | Image Converter | Client-side only | Normal | No upload property or action | `the image converter never sends the file to the server` |
