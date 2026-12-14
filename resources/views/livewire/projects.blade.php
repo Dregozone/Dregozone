@@ -5,13 +5,11 @@
 
         <dl class="flex flex-wrap gap-3 font-mono text-xs">
             <div class="aurora-glass flex items-center gap-2 rounded-full px-4 py-2">
-                <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-glow-violet"></span>
-                <dt class="text-mute">in progress</dt>
+                <dt class="flex items-center gap-2 text-mute"><span class="h-1.5 w-1.5 animate-pulse rounded-full bg-glow-violet" aria-hidden="true"></span>in progress</dt>
                 <dd class="text-ink">{{ $inProgressProjects->count() }}</dd>
             </div>
             <div class="aurora-glass flex items-center gap-2 rounded-full px-4 py-2">
-                <span class="h-1.5 w-1.5 rounded-full bg-glow-teal"></span>
-                <dt class="text-mute">shipped</dt>
+                <dt class="flex items-center gap-2 text-mute"><span class="h-1.5 w-1.5 rounded-full bg-glow-teal" aria-hidden="true"></span>shipped</dt>
                 <dd class="text-ink">{{ $completedProjects->count() }}</dd>
             </div>
         </dl>

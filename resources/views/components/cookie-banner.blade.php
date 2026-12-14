@@ -37,7 +37,7 @@
         <div class="flex items-center gap-3 shrink-0">
             <a href="{{ route('privacy-policy') }}"
                class="font-mono text-xs text-mute hover:text-ink transition-colors whitespace-nowrap">
-                Learn more
+                Privacy policy
             </a>
             <button
                 @click="accept()"
