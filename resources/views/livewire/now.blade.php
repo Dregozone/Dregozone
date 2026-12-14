@@ -38,7 +38,7 @@
                     <div class="aurora-glass flex flex-col rounded-2xl p-5" data-reveal style="--i: {{ $loop->index + 1 }}">
                         <dt class="font-mono text-[11px] text-dim">{{ $stat['label'] }}</dt>
                         <dd class="mt-4 text-4xl font-medium tracking-[-0.04em] text-ink" data-count="{{ (int) $stat['value'] }}">{{ number_format($stat['value']) }}</dd>
-                        <p class="mt-3 text-xs leading-relaxed text-mute">{{ $stat['note'] }}</p>
+                        <dd class="mt-3 text-xs leading-relaxed text-mute">{{ $stat['note'] }}</dd>
                     </div>
                 @endforeach
             </dl>
@@ -84,9 +84,10 @@
                     </p>
                     <dl class="mt-10 grid grid-cols-3 gap-3">
                         @foreach ($lifeOsStats as $stat)
-                            <div class="aurora-glass rounded-xl p-4" data-reveal style="--i: {{ $loop->index }}">
-                                <dd class="text-3xl font-medium tracking-[-0.04em] text-ink" @if (is_numeric($stat['value'])) data-count="{{ $stat['value'] }}" @endif>{{ $stat['value'] }}</dd>
+                            {{-- dt must come first for assistive tech; flex-col-reverse keeps the number on top. --}}
+                            <div class="aurora-glass flex flex-col-reverse rounded-xl p-4" data-reveal style="--i: {{ $loop->index }}">
                                 <dt class="mt-2 text-xs leading-snug text-mute">{{ $stat['label'] }}</dt>
+                                <dd class="text-3xl font-medium tracking-[-0.04em] text-ink" @if (is_numeric($stat['value'])) data-count="{{ $stat['value'] }}" @endif>{{ $stat['value'] }}</dd>
                             </div>
                         @endforeach
                     </dl>
