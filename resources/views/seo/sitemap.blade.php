@@ -15,4 +15,11 @@
         <priority>0.7</priority>
     </url>
 @endforeach
+@foreach ($series ?? [] as $seriesItem)
+    <url>
+        <loc>{{ route('blog.series', $seriesItem) }}</loc>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+@endforeach
 </urlset>

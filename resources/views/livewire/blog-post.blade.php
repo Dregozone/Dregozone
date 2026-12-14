@@ -49,7 +49,15 @@
                 </figure>
             @endif
 
+            @if ($seriesNav)
+                <x-aurora.series-box :nav="$seriesNav" :post="$post" />
+            @endif
+
             <x-aurora.post-body :content="$content" />
+
+            @if ($seriesNav)
+                <x-aurora.series-pager :nav="$seriesNav" />
+            @endif
 
             <div class="aurora-glass mt-16 flex flex-col gap-5 rounded-2xl p-6 sm:flex-row sm:items-center sm:justify-between"
                 x-data="{ copied: false, copy() { navigator.clipboard.writeText(window.location.href); this.copied = true; setTimeout(() => this.copied = false, 2000) } }">
