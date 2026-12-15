@@ -112,6 +112,7 @@ class BlogPost extends Component
 
         return view('livewire.blog-post', [
             'relatedPosts' => $this->relatedPosts(),
+            'seriesNav' => $this->post->seriesNavigation(),
             'content' => $content,
         ])->title($this->post->title)->layoutData([
             'description' => $this->post->excerpt ?: Str::limit(strip_tags((string) $this->post->content), 180),

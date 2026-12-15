@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Models\BlogPost;
+use App\Models\Series;
 use App\Models\Tag;
 use App\Support\DraftAssistant\DraftAssistant;
 use App\Support\DraftAssistant\DraftAssistantException;
@@ -31,6 +32,10 @@ class BlogPostForm extends Component
 
     public $published_at;
 
+    public $series_id = null;
+
+    public $series_order = null;
+
     public $isEditing = false;
 
     public array $availableTags = [];
@@ -54,6 +59,12 @@ class BlogPostForm extends Component
         'status' => 'required|in:draft,published',
         'published_at' => 'nullable|date',
         'newTagName' => 'nullable|string|max:100',
+        'series_id' => 'nullable|integer|exists:series,id',
+        'series_order' => 'nullable|required_with:series_id|integer|min:1|max:999',
+    ];
+
+    protected $messages = [
+        'series_order.required_with' => 'Give the part number in the series.',
     ];
 
     public function mount($postId = null): void
@@ -70,6 +81,8 @@ class BlogPostForm extends Component
             $this->status = $this->post->status;
             $this->published_at = $this->post->published_at?->format('Y-m-d\TH:i');
             $this->pendingImageId = $this->post->image_id;
+            $this->series_id = $this->post->series_id;
+            $this->series_order = $this->post->series_order;
         } else {
             $this->post = new BlogPost;
         }
@@ -161,8 +174,28 @@ class BlogPostForm extends Component
         sort($this->availableTags);
     }
 
+    /** Choosing a series suggests the next free part number. */
+    public function updatedSeriesId($value): void
+    {
+        if (! $value) {
+            $this->series_order = null;
+
+            return;
+        }
+
+        if (blank($this->series_order)) {
+            $this->series_order = (int) BlogPost::query()
+                ->where('series_id', $value)
+                ->whereKeyNot($this->post->id ?? 0)
+                ->max('series_order') + 1;
+        }
+    }
+
     public function save(): void
     {
+        $this->series_id = $this->series_id ?: null;
+        $this->series_order = filled($this->series_order) ? $this->series_order : null;
+
         $this->validate();
 
         foreach ($this->tags as $tag) {
@@ -180,6 +213,8 @@ class BlogPostForm extends Component
         $this->post->published_at = $this->status === 'published' ? ($this->published_at ?? now()) : null;
 
         $this->post->image_id = $this->pendingImageId;
+        $this->post->series_id = $this->series_id ?: null;
+        $this->post->series_order = $this->post->series_id ? (int) $this->series_order : null;
 
         if ($this->post->exists && $this->post->isDirty(['title', 'content'])) {
             $this->post->content_updated_at = now();
@@ -196,6 +231,7 @@ class BlogPostForm extends Component
     {
         return view('livewire.admin.blog-post-form', [
             'assistantEnabled' => DraftAssistant::isConfigured(),
+            'seriesOptions' => Series::query()->orderBy('title')->get(['id', 'title']),
         ]);
     }
 }

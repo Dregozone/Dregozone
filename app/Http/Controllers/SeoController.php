@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\BlogPost;
+use App\Models\Series;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
 
@@ -37,6 +38,7 @@ class SeoController extends Controller
             return view('seo.sitemap', [
                 'pages' => self::STATIC_PAGES,
                 'posts' => $posts,
+                'series' => Series::query()->withPublishedPosts()->orderBy('title')->get(['id', 'slug']),
             ])->render();
         });
 
