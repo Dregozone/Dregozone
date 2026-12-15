@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="t d">
+  <title id="t">From a forwarded note to my own email app</title>
+  <desc id="d">Left, November: one forwarded email with a note passes through the assistant and a draft comes back to my inbox. Right, December: the Email app on a phone, with an inbox sorted by Jev, an AI draft I steer, a signature, actions for my calendar and planner, and a lock showing nothing sends without my tap.</desc>
+  <defs>
+    <pattern id="dots" width="32" height="32" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.4" fill="#2a2d55"/>
+    </pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#8b88e6"/>
+    </marker>
+  </defs>
+  <rect width="1600" height="900" fill="#181a36"/>
+  <rect width="1600" height="900" fill="url(#dots)"/>
+
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#8b88e6" font-size="26" letter-spacing="6">
+    <text x="110" y="120">AI EMAIL HANDLING · PART 2</text>
+  </g>
+  <g font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" fill="#f3f4fa" font-weight="800" font-size="64" letter-spacing="-2">
+    <text x="108" y="200">From a forwarded note</text>
+    <text x="108" y="272">to my own email app</text>
+  </g>
+
+  <!-- Then -->
+  <g font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif">
+    <text x="110" y="380" fill="#9aa0b8" font-size="24" font-weight="600">November</text>
+    <text x="110" y="412" fill="#6c7190" font-size="20" font-family="ui-monospace, Menlo, Consolas, monospace">forward + note</text>
+
+    <!-- envelope with note -->
+    <rect x="110" y="470" width="150" height="104" rx="10" fill="#eef0f8"/>
+    <path d="M114 476 L185 528 L256 476" fill="none" stroke="#181a36" stroke-width="7" stroke-linejoin="round"/>
+    <rect x="200" y="446" width="104" height="58" rx="6" fill="#ee9a7a" transform="rotate(8 252 475)"/>
+    <text x="214" y="484" fill="#181a36" font-size="17" font-weight="700" transform="rotate(8 252 475)">“decline”</text>
+
+    <!-- path to PC helper -->
+    <line x1="290" y1="522" x2="400" y2="522" stroke="#8b88e6" stroke-width="4" stroke-dasharray="8 10" marker-end="url(#arrow)"/>
+    <rect x="410" y="468" width="150" height="108" rx="12" fill="none" stroke="#9aa0b8" stroke-width="4"/>
+    <rect x="456" y="576" width="58" height="22" fill="#9aa0b8"/>
+    <text x="485" y="530" fill="#d6d9e8" font-size="20" font-weight="600" text-anchor="middle">my PC</text>
+    <text x="485" y="556" fill="#6c7190" font-size="15" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace">must be on</text>
+    <line x1="570" y1="522" x2="660" y2="522" stroke="#8b88e6" stroke-width="4" stroke-dasharray="8 10" marker-end="url(#arrow)"/>
+    <rect x="672" y="480" width="110" height="80" rx="8" fill="#c9cbe2"/>
+    <path d="M676 486 L727 524 L778 486" fill="none" stroke="#181a36" stroke-width="6" stroke-linejoin="round"/>
+    <text x="727" y="602" fill="#9aa0b8" font-size="18" text-anchor="middle">a draft, emailed to me</text>
+    <text x="727" y="628" fill="#6c7190" font-size="16" text-anchor="middle">copy, paste, send myself</text>
+  </g>
+
+  <!-- arrow between eras -->
+  <path d="M820 520 C 900 520, 920 520, 990 520" fill="none" stroke="#8b88e6" stroke-width="6" marker-end="url(#arrow)"/>
+
+  <!-- Now: phone -->
+  <g font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif">
+    <text x="1030" y="380" fill="#9aa0b8" font-size="24" font-weight="600">December</text>
+    <text x="1030" y="412" fill="#6c7190" font-size="20" font-family="ui-monospace, Menlo, Consolas, monospace">a daily app</text>
+
+    <rect x="1030" y="440" width="250" height="420" rx="34" fill="#23253f" stroke="#c9cbe2" stroke-width="5"/>
+    <rect x="1115" y="456" width="80" height="14" rx="7" fill="#181a36"/>
+    <text x="1056" y="512" fill="#f3f4fa" font-size="30" font-weight="800">Inbox<tspan fill="#8b88e6">.</tspan></text>
+
+    <!-- rows -->
+    <g>
+      <circle cx="1070" cy="552" r="14" fill="#5b3a46"/>
+      <rect x="1094" y="542" width="120" height="10" rx="5" fill="#d6d9e8"/>
+      <rect x="1094" y="560" width="88" height="14" rx="7" fill="#33366b"/>
+      <text x="1100" y="571" fill="#a9a6f2" font-size="10" font-weight="600">Draft ready</text>
+
+      <circle cx="1070" cy="612" r="14" fill="#3b4a6b"/>
+      <rect x="1094" y="602" width="140" height="10" rx="5" fill="#d6d9e8"/>
+      <rect x="1094" y="620" width="104" height="14" rx="7" fill="#2f3250"/>
+      <text x="1100" y="631" fill="#9aa0b8" font-size="10" font-weight="600">Appointment</text>
+
+      <circle cx="1070" cy="672" r="14" fill="#2c4a43"/>
+      <rect x="1094" y="662" width="100" height="10" rx="5" fill="#d6d9e8"/>
+      <rect x="1094" y="680" width="70" height="14" rx="7" fill="#2f3250"/>
+      <text x="1100" y="691" fill="#9aa0b8" font-size="10" font-weight="600">🔒 Private</text>
+
+      <rect x="1046" y="712" width="218" height="46" rx="10" fill="#4a3b2a"/>
+      <circle cx="1070" cy="735" r="14" fill="#6b5a2a"/>
+      <rect x="1094" y="722" width="110" height="10" rx="5" fill="#d6d9e8"/>
+      <rect x="1094" y="740" width="90" height="12" rx="6" fill="#806418"/>
+    </g>
+    <rect x="1032" y="790" width="246" height="68" rx="0" fill="#1e2038"/>
+    <g fill="#8b88e6">
+      <circle cx="1075" cy="822" r="6"/><circle cx="1120" cy="822" r="6" fill="#6c7190"/><circle cx="1165" cy="822" r="6" fill="#6c7190"/><circle cx="1210" cy="822" r="6" fill="#6c7190"/><circle cx="1250" cy="822" r="6" fill="#6c7190"/>
+    </g>
+  </g>
+
+  <!-- feature tags -->
+  <g font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="20" font-weight="600">
+    <g transform="translate(1305 470)">
+      <rect width="262" height="46" rx="23" fill="#2a2c55" stroke="#8b88e6" stroke-width="2"/>
+      <text x="22" y="30" fill="#d6d9e8">Jev sorts, code decides</text>
+    </g>
+    <g transform="translate(1305 530)">
+      <rect width="262" height="46" rx="23" fill="#2a2c55" stroke="#8b88e6" stroke-width="2"/>
+      <text x="22" y="30" fill="#d6d9e8">AI drafts I steer</text>
+    </g>
+    <g transform="translate(1305 590)">
+      <rect width="262" height="46" rx="23" fill="#2a2c55" stroke="#8b88e6" stroke-width="2"/>
+      <text x="22" y="30" fill="#d6d9e8">Signatures</text>
+    </g>
+    <g transform="translate(1305 650)">
+      <rect width="262" height="46" rx="23" fill="#2a2c55" stroke="#8b88e6" stroke-width="2"/>
+      <text x="22" y="30" fill="#d6d9e8">Tasks and dates</text>
+    </g>
+    <g transform="translate(1305 710)">
+      <rect width="262" height="46" rx="23" fill="#3b2a2a" stroke="#ee9a7a" stroke-width="2"/>
+      <text x="22" y="30" fill="#f4c2ad">Sends on my tap only</text>
+    </g>
+    <!-- padlock -->
+    <g transform="translate(1406 780)">
+      <path d="M12 34 V22 a18 18 0 0 1 36 0 V34" fill="none" stroke="#ee9a7a" stroke-width="7"/>
+      <rect x="0" y="32" width="60" height="46" rx="8" fill="#ee9a7a"/>
+      <circle cx="30" cy="52" r="6" fill="#181a36"/>
+      <rect x="27" y="54" width="6" height="12" rx="2" fill="#181a36"/>
+    </g>
+  </g>
+</svg>

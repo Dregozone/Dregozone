@@ -31,6 +31,29 @@ test('the andersverse post images ship with the site', function (string $file) {
     'video-poster.jpg',
 ]);
 
+test('the AI email handling series images ship with the site', function (string $file) {
+    expect(public_path("images/blog/{$file}"))->toBeFile();
+})->with([
+    // Part 1: AI now (safely) handles some of my emails
+    'mail-assistant/splash.jpg',
+    'mail-assistant/route-1-intake.svg',
+    'mail-assistant/route-2-sorting.svg',
+    'mail-assistant/route-3-delivery.svg',
+    'mail-assistant/n-mail-held.jpg',
+    'mail-assistant/n-mail-activity.jpg',
+    // Part 2: From a forwarded note to my own AI email app
+    'email-app/evolution.svg',
+    'email-app/desktop-inbox.jpg',
+    'email-app/phone-inbox.jpg',
+    'email-app/private.jpg',
+    'email-app/suspicious.jpg',
+    'email-app/why.jpg',
+    'email-app/ai-draft.jpg',
+    'email-app/models.jpg',
+    'email-app/signatures.jpg',
+    'email-app/actions.jpg',
+]);
+
 test('blog videos stay small enough to keep in git', function () {
     $videos = glob(public_path('videos/blog/*.mp4'));
 
