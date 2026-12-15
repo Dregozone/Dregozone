@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#64748b"/></marker>
+  </defs>
+  <rect width="1200" height="640" rx="18" fill="#0f172a"/>
+  <text x="40" y="52" fill="#f8fafc" font-size="24" font-weight="700">How Life OS fits together</text>
+  <text x="40" y="80" fill="#94a3b8" font-size="15">The browser is the interface. The helper on my PC holds the keys and does the work.</text>
+
+  <!-- Browser -->
+  <rect x="40" y="120" width="300" height="300" rx="14" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+  <text x="60" y="152" fill="#38bdf8" font-size="13" font-weight="700" letter-spacing="1.5">IN THE BROWSER</text>
+  <text x="60" y="184" fill="#f8fafc" font-size="20" font-weight="700">The 3D world</text>
+  <text x="60" y="208" fill="#cbd5e1" font-size="14">React 19 · three.js · R3F · Rapier</text>
+  <g fill="#e2e8f0" font-size="14">
+    <text x="60" y="246">• The house: Today, capture, goals</text>
+    <text x="60" y="272">• The office: pods of agent desks</text>
+    <text x="60" y="298">• Projects, Mail, Messages apps</text>
+    <text x="60" y="324">• Think tank, interview room</text>
+    <text x="60" y="350">• Conference hall</text>
+  </g>
+  <text x="60" y="396" fill="#94a3b8" font-size="13">Paired to the helper by a private token</text>
+
+  <!-- Phones -->
+  <rect x="40" y="450" width="300" height="140" rx="14" fill="#1e293b" stroke="#a78bfa" stroke-width="2"/>
+  <text x="60" y="482" fill="#a78bfa" font-size="13" font-weight="700" letter-spacing="1.5">ON MY PHONE</text>
+  <text x="60" y="512" fill="#e2e8f0" font-size="14">• Home companion (Wi-Fi, paired by code)</text>
+  <text x="60" y="538" fill="#e2e8f0" font-size="14">• Web companion: queues captures,</text>
+  <text x="74" y="560" fill="#e2e8f0" font-size="14">holds no keys</text>
+
+  <!-- Helper -->
+  <rect x="440" y="120" width="320" height="470" rx="14" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+  <text x="460" y="152" fill="#f59e0b" font-size="13" font-weight="700" letter-spacing="1.5">ON MY PC</text>
+  <text x="460" y="184" fill="#f8fafc" font-size="20" font-weight="700">The helper (Node)</text>
+  <g fill="#e2e8f0" font-size="14">
+    <text x="460" y="224">• Live terminal sessions per desk</text>
+    <text x="460" y="250">• Capture and message reading</text>
+    <text x="460" y="276">• Mail screening and policy</text>
+    <text x="460" y="302">• Package updates as pull requests</text>
+    <text x="460" y="328">• Dependabot: check, merge, explain</text>
+    <text x="460" y="354">• Data, backups, usage tracking</text>
+  </g>
+  <rect x="460" y="384" width="280" height="186" rx="10" fill="#0f172a"/>
+  <text x="476" y="410" fill="#f59e0b" font-size="13" font-weight="700" letter-spacing="1.5">GUARD-RAILS</text>
+  <g fill="#cbd5e1" font-size="13.5">
+    <text x="476" y="436">• Outside text is data, not instructions</text>
+    <text x="476" y="460">• Readers of untrusted text get no tools</text>
+    <text x="476" y="484">• Email goes to me only, with a stop switch</text>
+    <text x="476" y="508">• Keys never leave the PC</text>
+    <text x="476" y="532">• Outward actions ask first</text>
+    <text x="476" y="556">• Tests use stand-ins, never real services</text>
+  </g>
+
+  <!-- AI column -->
+  <text x="850" y="128" fill="#34d399" font-size="13" font-weight="700" letter-spacing="1.5">AI, CHOSEN PER JOB</text>
+  <g font-size="14">
+    <rect x="850" y="140" width="310" height="52" rx="10" fill="#1e293b" stroke="#34d399"/>
+    <text x="866" y="162" fill="#f8fafc" font-weight="700">Claude Code</text><text x="866" y="182" fill="#cbd5e1" font-size="13">agents at desks, headless jobs</text>
+    <rect x="850" y="200" width="310" height="52" rx="10" fill="#1e293b" stroke="#34d399"/>
+    <text x="866" y="222" fill="#f8fafc" font-weight="700">Claude</text><text x="866" y="242" fill="#cbd5e1" font-size="13">reading, drafting, planning</text>
+    <rect x="850" y="260" width="310" height="52" rx="10" fill="#1e293b" stroke="#34d399"/>
+    <text x="866" y="282" fill="#f8fafc" font-weight="700">Jev</text><text x="866" y="302" fill="#cbd5e1" font-size="13">typed decisions, policy in code</text>
+    <rect x="850" y="320" width="310" height="52" rx="10" fill="#1e293b" stroke="#34d399"/>
+    <text x="866" y="342" fill="#f8fafc" font-weight="700">whisper.cpp (local)</text><text x="866" y="362" fill="#cbd5e1" font-size="13">speech never leaves the PC</text>
+  </g>
+
+  <!-- Apps column -->
+  <text x="850" y="410" fill="#f472b6" font-size="13" font-weight="700" letter-spacing="1.5">MY APPS AND SERVICES</text>
+  <g font-size="14" fill="#e2e8f0">
+    <rect x="850" y="422" width="310" height="168" rx="10" fill="#1e293b" stroke="#f472b6"/>
+    <text x="866" y="448">• Evoluna: tasks and checklists</text>
+    <text x="866" y="474">• Whenish: calendar</text>
+    <text x="866" y="500">• Reading list (MCP server)</text>
+    <text x="866" y="526">• GitHub: issues, PRs, CI</text>
+    <text x="866" y="552">• Assistant inbox (read-only)</text>
+    <text x="866" y="578">• Email out: to me only</text>
+  </g>
+
+  <!-- Arrows -->
+  <g stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#a)" marker-start="url(#a)">
+    <path d="M342 270 H436"/>
+    <path d="M342 520 H436"/>
+    <path d="M762 256 H846"/>
+    <path d="M762 506 H846"/>
+  </g>
+</svg>

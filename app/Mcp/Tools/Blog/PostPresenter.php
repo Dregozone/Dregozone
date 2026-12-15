@@ -1,0 +1,43 @@
+<?php
+
+namespace App\Mcp\Tools\Blog;
+
+use App\Models\BlogPost;
+
+/** How a blog post is described to an MCP client. */
+class PostPresenter
+{
+    /**
+     * @return array{id: int, title: string, slug: string, status: string, published_at: ?string, updated_at: ?string}
+     */
+    public static function summary(BlogPost $post): array
+    {
+        return [
+            'id' => $post->id,
+            'title' => $post->title,
+            'slug' => $post->slug,
+            'status' => $post->status,
+            'published_at' => $post->published_at?->toIso8601String(),
+            'updated_at' => $post->updated_at?->toIso8601String(),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function full(BlogPost $post): array
+    {
+        return [
+            ...self::summary($post),
+            'excerpt' => $post->excerpt,
+            'tags' => $post->tags ?? [],
+            'header_image_id' => $post->image_id,
+            'header_image_name' => $post->image?->name,
+            'series_id' => $post->series_id,
+            'series_order' => $post->series_order,
+            'content' => $post->content,
+            'preview_url' => route('admin.blog.preview', $post->id),
+            'public_url' => $post->status === 'published' ? route('blog.post', $post) : null,
+        ];
+    }
+}
