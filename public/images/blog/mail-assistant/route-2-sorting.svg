@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 640" width="1360" height="1280" role="img" aria-labelledby="t d">
+<title id="t">Stage 2: Jev sorts it, and Life OS decides whether to draft</title>
+<desc id="d">Jev classifies the blanked email. If Jev is offline the assistant retries, then hands the decision to Claude. Suspicious mail is flagged with nothing drafted. A note from the owner always gets a steered draft; without one, a yes or unsure answer gets a draft and a no gets a summary only when there is a date. Jev's eight categories are listed.</desc>
+<style>
+text { font-family: "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.t1 { font-size: 14px; font-weight: 600; }
+.t2 { font-size: 12px; }
+.f { font-family: Consolas, "SFMono-Regular", Menlo, monospace; font-weight: 600; }
+.lab { font-size: 12px; fill: #5a6475; font-family: Consolas, "SFMono-Regular", Menlo, monospace; }
+.code rect { fill: #eef1f5; stroke: #a9b2c0; } .code .t1 { fill: #1b2230; } .code .t2 { fill: #566072; }
+.ai rect { fill: #ecebfb; stroke: #7b72d6; } .ai .t1 { fill: #2e2878; } .ai .t2 { fill: #574fb0; }
+.stop rect { fill: #fbece6; stroke: #d3714d; } .stop .t1 { fill: #6e2a12; } .stop .t2 { fill: #9a4426; }
+.chip rect { fill: #eef1f5; stroke: #a9b2c0; } .chip text { fill: #1b2230; font-size: 12.5px; font-family: Consolas, "SFMono-Regular", Menlo, monospace; }
+.arr { stroke: #8a93a3; stroke-width: 1.3; fill: none; }
+.head { stroke: #8a93a3; stroke-width: 1.4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.frame { fill: none; stroke: #c9ced8; stroke-dasharray: 4 4; }
+.h { fill: #1b2230; font-size: 14px; font-weight: 600; }
+.key { font-size: 12px; fill: #5a6475; }
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head" d="M2 1L8 5L2 9"/></marker></defs>
+<rect width="680" height="640" fill="#ffffff"/>
+<g class="ai"><rect x="60" y="30" width="280" height="56" rx="8"/><text class="t1" x="200" y="50" text-anchor="middle" dominant-baseline="central">Jev sorts it</text><text class="t2" x="200" y="70" text-anchor="middle" dominant-baseline="central"><tspan class="f">jev</tspan> · 6 typed questions, one call</text></g>
+<text class="lab" x="370" y="47" text-anchor="middle" dominant-baseline="central">offline</text><line class="arr" x1="340" y1="58" x2="398" y2="58" marker-end="url(#a)"/>
+<g class="stop"><rect x="400" y="30" width="240" height="56" rx="8"/><text class="t1" x="520" y="50" text-anchor="middle" dominant-baseline="central">Waiting for Jev</text><text class="t2" x="520" y="70" text-anchor="middle" dominant-baseline="central">Retries, then Claude decides</text></g>
+<line class="arr" x1="200" y1="86" x2="200" y2="114" marker-end="url(#a)"/>
+<g class="ai"><rect x="60" y="116" width="280" height="56" rx="8"/><text class="t1" x="200" y="136" text-anchor="middle" dominant-baseline="central">Looks suspicious?</text><text class="t2" x="200" y="156" text-anchor="middle" dominant-baseline="central">Jev · phishing or scam</text></g>
+<text class="lab" x="370" y="133" text-anchor="middle" dominant-baseline="central">yes</text><line class="arr" x1="340" y1="144" x2="398" y2="144" marker-end="url(#a)"/>
+<g class="stop"><rect x="400" y="116" width="240" height="56" rx="8"/><text class="t1" x="520" y="136" text-anchor="middle" dominant-baseline="central">Flagged</text><text class="t2" x="520" y="156" text-anchor="middle" dominant-baseline="central">Nothing drafted or saved</text></g>
+<line class="arr" x1="200" y1="172" x2="200" y2="200" marker-end="url(#a)"/>
+<g class="code"><rect x="60" y="202" width="280" height="56" rx="8"/><text class="t1" x="200" y="222" text-anchor="middle" dominant-baseline="central">Did I add a note?</text><text class="t2" x="200" y="242" text-anchor="middle" dominant-baseline="central"><tspan class="f">mailAssistant</tspan> · policy in code</text></g>
+<text class="lab" x="370" y="219" text-anchor="middle" dominant-baseline="central">yes</text><line class="arr" x1="340" y1="230" x2="398" y2="230" marker-end="url(#a)"/>
+<g class="ai"><rect x="400" y="202" width="240" height="56" rx="8"/><text class="t1" x="520" y="222" text-anchor="middle" dominant-baseline="central">Steered draft</text><text class="t2" x="520" y="242" text-anchor="middle" dominant-baseline="central">Claude follows my note</text></g>
+<line class="arr" x1="200" y1="258" x2="200" y2="286" marker-end="url(#a)"/>
+<g class="ai"><rect x="60" y="288" width="280" height="56" rx="8"/><text class="t1" x="200" y="308" text-anchor="middle" dominant-baseline="central">Reply warranted?</text><text class="t2" x="200" y="328" text-anchor="middle" dominant-baseline="central">Jev · yes, unsure or no</text></g>
+<text class="lab" x="370" y="305" text-anchor="middle" dominant-baseline="central">yes/unsure</text><line class="arr" x1="340" y1="316" x2="398" y2="316" marker-end="url(#a)"/>
+<g class="ai"><rect x="400" y="288" width="240" height="56" rx="8"/><text class="t1" x="520" y="308" text-anchor="middle" dominant-baseline="central">Unsteered draft</text><text class="t2" x="520" y="328" text-anchor="middle" dominant-baseline="central">Claude picks the tone</text></g>
+<text class="lab" x="216" y="358" dominant-baseline="central">no</text>
+<line class="arr" x1="200" y1="344" x2="200" y2="372" marker-end="url(#a)"/>
+<g class="code"><rect x="60" y="374" width="280" height="56" rx="8"/><text class="t1" x="200" y="394" text-anchor="middle" dominant-baseline="central">No reply needed</text><text class="t2" x="200" y="414" text-anchor="middle" dominant-baseline="central">Summary only if it has a date</text></g>
+<rect class="frame" x="40" y="462" width="600" height="116" rx="12"/>
+<text class="h" x="60" y="486" dominant-baseline="central">Jev's categories</text>
+<g class="chip"><rect x="60" y="502" width="130" height="28" rx="6"/><text x="125" y="516" text-anchor="middle" dominant-baseline="central">order</text></g>
+<g class="chip"><rect x="205" y="502" width="130" height="28" rx="6"/><text x="270" y="516" text-anchor="middle" dominant-baseline="central">refund</text></g>
+<g class="chip"><rect x="350" y="502" width="130" height="28" rx="6"/><text x="415" y="516" text-anchor="middle" dominant-baseline="central">bill</text></g>
+<g class="chip"><rect x="495" y="502" width="130" height="28" rx="6"/><text x="560" y="516" text-anchor="middle" dominant-baseline="central">appointment</text></g>
+<g class="chip"><rect x="60" y="538" width="130" height="28" rx="6"/><text x="125" y="552" text-anchor="middle" dominant-baseline="central">personal</text></g>
+<g class="chip"><rect x="205" y="538" width="130" height="28" rx="6"/><text x="270" y="552" text-anchor="middle" dominant-baseline="central">newsletter</text></g>
+<g class="chip"><rect x="350" y="538" width="130" height="28" rx="6"/><text x="415" y="552" text-anchor="middle" dominant-baseline="central">admin</text></g>
+<g class="chip"><rect x="495" y="538" width="130" height="28" rx="6"/><text x="560" y="552" text-anchor="middle" dominant-baseline="central">other</text></g>
+<g class="code"><rect x="60" y="606" width="12" height="12" rx="3"/></g><text class="key" x="78" y="612" dominant-baseline="central">Life OS code</text>
+<g class="ai"><rect x="180" y="606" width="12" height="12" rx="3"/></g><text class="key" x="198" y="612" dominant-baseline="central">AI (Jev, Claude)</text>
+<g class="stop"><rect x="320" y="606" width="12" height="12" rx="3"/></g><text class="key" x="338" y="612" dominant-baseline="central">Stops here, or waits</text>
+</svg>
