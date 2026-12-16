@@ -1,3 +1,10 @@
+{{--
+    The banner is in the first paint, not added when Alpine starts. On a slow phone Alpine starts
+    seconds after the page appears, and a banner that turned up then was the page's largest paint
+    (LCP): it alone made the home page's Lighthouse score pass or fail at random. A returning
+    visitor who has accepted never sees it: the script straight after it removes it before the
+    first paint.
+--}}
 <div
     x-data="cookieConsent()"
     x-show="!accepted"
@@ -7,7 +14,6 @@
     x-transition:leave="transition ease-in duration-300"
     x-transition:leave-start="opacity-100 translate-y-0"
     x-transition:leave-end="opacity-0 translate-y-4"
-    x-cloak
     class="fixed bottom-0 inset-x-0 z-50 p-4 sm:p-6"
     role="region"
     aria-label="Cookie consent"
@@ -48,6 +54,15 @@
         </div>
     </div>
 </div>
+<script>
+    try {
+        if (localStorage.getItem('cookie_consent') === 'accepted') {
+            document.currentScript.previousElementSibling.remove();
+        }
+    } catch (error) {
+        // No localStorage (a locked-down browser): keep the banner, as Alpine would.
+    }
+</script>
 
 <script>
     function cookieConsent() {
