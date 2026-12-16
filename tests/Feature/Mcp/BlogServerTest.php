@@ -3,12 +3,19 @@
 use App\Mcp\Servers\BlogServer;
 use App\Mcp\Tools\Blog\AttachHeaderImage;
 use App\Mcp\Tools\Blog\CreateBlogDraft;
+use App\Mcp\Tools\Blog\CreateSeries;
 use App\Mcp\Tools\Blog\GetBlogPost;
+use App\Mcp\Tools\Blog\GetSeries;
 use App\Mcp\Tools\Blog\ListBlogPosts;
 use App\Mcp\Tools\Blog\ListLibraryImages;
+use App\Mcp\Tools\Blog\ListSeries;
 use App\Mcp\Tools\Blog\PublishBlogPost;
+use App\Mcp\Tools\Blog\ReorderSeries;
+use App\Mcp\Tools\Blog\SetPostSeries;
 use App\Mcp\Tools\Blog\UpdateBlogDraft;
+use App\Mcp\Tools\Blog\UpdateSeries;
 use App\Models\BlogPost;
+use App\Models\Series;
 use App\Models\Tag;
 use App\Models\UploadedImage;
 use App\Models\User;
@@ -49,6 +56,12 @@ dataset('blog tools', [
     'images' => [ListLibraryImages::class, []],
     'attach' => [AttachHeaderImage::class, ['post_id' => 1, 'image_id' => 1]],
     'publish' => [PublishBlogPost::class, ['id' => 1, 'confirm' => true]],
+    'list series' => [ListSeries::class, []],
+    'read series' => [GetSeries::class, ['id' => 1]],
+    'create series' => [CreateSeries::class, ['title' => 'Sneaky series']],
+    'update series' => [UpdateSeries::class, ['id' => 1, 'title' => 'Sneaky']],
+    'set post series' => [SetPostSeries::class, ['post_id' => 1, 'series_id' => null]],
+    'reorder series' => [ReorderSeries::class, ['series_id' => 1, 'post_ids' => [1]]],
 ]);
 
 describe('access', function () {
@@ -59,6 +72,7 @@ describe('access', function () {
         expect($names)->toEqualCanonicalizing([
             'list-blog-posts', 'get-blog-post', 'create-blog-draft', 'update-blog-draft',
             'list-library-images', 'attach-header-image', 'publish-blog-post',
+            'list-series', 'get-series', 'create-series', 'update-series', 'set-post-series', 'reorder-series',
         ]);
     });
 
@@ -363,5 +377,266 @@ describe('publish-blog-post', function () {
             ->assertHasErrors(['already published']);
 
         expect($post->refresh()->published_at->equalTo($publishedAt))->toBeTrue();
+    });
+});
+
+describe('series', function () {
+    test('create-series makes a series with a slug from the title', function () {
+        $series = mcpJson(BlogServer::actingAs(mcpAdmin())->tool(CreateSeries::class, [
+            'title' => 'AI Email Handling',
+            'description' => 'How my email went from a forwarded note to an app.',
+        ])->assertOk());
+
+        expect($series)->toMatchArray([
+            'title' => 'AI Email Handling',
+            'slug' => 'ai-email-handling',
+            'description' => 'How my email went from a forwarded note to an app.',
+            'post_count' => 0,
+            'public_url' => null,
+            'posts' => [],
+        ])->and($series['admin_url'])->toEndWith('/admin/series/'.$series['id'].'/edit');
+    });
+
+    test('create-series takes a slug and refuses one already used', function () {
+        Series::factory()->create(['slug' => 'taken']);
+
+        BlogServer::actingAs(mcpAdmin())->tool(CreateSeries::class, ['title' => 'Mine', 'slug' => 'Taken'])
+            ->assertHasErrors(['already uses the slug "taken"']);
+
+        BlogServer::actingAs(mcpAdmin())->tool(CreateSeries::class, ['title' => 'Mine', 'slug' => 'My Own Slug'])->assertOk();
+
+        expect(Series::where('slug', 'my-own-slug')->exists())->toBeTrue();
+    });
+
+    test('list-series and get-series show parts in reading order with what is live', function () {
+        $series = Series::factory()->create(['title' => 'Email', 'slug' => 'email']);
+        $two = BlogPost::factory()->draft()->create(['title' => 'Part two', 'series_id' => $series->id, 'series_order' => 2]);
+        $one = BlogPost::factory()->published()->create(['title' => 'Part one', 'series_id' => $series->id, 'series_order' => 1]);
+        Series::factory()->create(['title' => 'Another']);
+
+        $listed = mcpJson(BlogServer::actingAs(mcpAdmin())->tool(ListSeries::class)->assertOk())['series'];
+
+        expect(array_column($listed, 'title'))->toBe(['Another', 'Email']);
+
+        foreach ([['id' => $series->id], ['slug' => 'email']] as $arguments) {
+            $read = mcpJson(BlogServer::actingAs(mcpAdmin())->tool(GetSeries::class, $arguments)->assertOk());
+
+            expect($read)->toMatchArray(['post_count' => 2, 'published_post_count' => 1, 'public_url' => route('blog.series', $series)])
+                ->and(array_column($read['posts'], 'id'))->toBe([$one->id, $two->id])
+                ->and(array_column($read['posts'], 'live'))->toBe([true, false]);
+        }
+
+        BlogServer::actingAs(mcpAdmin())->tool(GetSeries::class, ['slug' => 'nope'])->assertHasErrors(['No series found']);
+    });
+
+    test('update-series changes only what is given', function () {
+        $series = Series::factory()->create(['title' => 'Old', 'slug' => 'old', 'description' => 'Kept']);
+
+        BlogServer::actingAs(mcpAdmin())->tool(UpdateSeries::class, ['id' => $series->id, 'title' => 'New title'])->assertOk();
+
+        expect($series->refresh())->title->toBe('New title')->slug->toBe('old')->description->toBe('Kept');
+
+        BlogServer::actingAs(mcpAdmin())->tool(UpdateSeries::class, ['id' => $series->id, 'slug' => 'New Slug', 'description' => ''])->assertOk();
+
+        expect($series->refresh())->slug->toBe('new-slug')->description->toBeNull();
+    });
+
+    test('update-series needs confirm to change the slug of a live series', function () {
+        $series = Series::factory()->create(['slug' => 'live']);
+        BlogPost::factory()->published()->create(['series_id' => $series->id, 'series_order' => 1]);
+
+        BlogServer::actingAs(mcpAdmin())->tool(UpdateSeries::class, ['id' => $series->id, 'slug' => 'moved'])
+            ->assertHasErrors(['confirm: true']);
+
+        expect($series->refresh()->slug)->toBe('live');
+
+        BlogServer::actingAs(mcpAdmin())->tool(UpdateSeries::class, ['id' => $series->id, 'slug' => 'moved', 'confirm' => true])->assertOk();
+
+        expect($series->refresh()->slug)->toBe('moved');
+    });
+
+    test('set-post-series adds a draft as the next part, or at a given part', function () {
+        $series = Series::factory()->create();
+        BlogPost::factory()->draft()->create(['series_id' => $series->id, 'series_order' => 1]);
+        $next = BlogPost::factory()->draft()->create();
+        $later = BlogPost::factory()->draft()->create();
+
+        $result = mcpJson(BlogServer::actingAs(mcpAdmin())->tool(SetPostSeries::class, ['post_id' => $next->id, 'series_id' => $series->id])->assertOk());
+
+        expect($result['post'])->toMatchArray(['series_id' => $series->id, 'series_order' => 2])
+            ->and($result['series']['post_count'])->toBe(2);
+
+        BlogServer::actingAs(mcpAdmin())->tool(SetPostSeries::class, ['post_id' => $later->id, 'series_id' => $series->id, 'series_order' => 5])->assertOk();
+
+        expect($later->refresh()->series_order)->toBe(5);
+    });
+
+    test('set-post-series refuses a part number another post has', function () {
+        $series = Series::factory()->create();
+        BlogPost::factory()->draft()->create(['title' => 'First', 'series_id' => $series->id, 'series_order' => 1]);
+        $post = BlogPost::factory()->draft()->create();
+
+        BlogServer::actingAs(mcpAdmin())->tool(SetPostSeries::class, ['post_id' => $post->id, 'series_id' => $series->id, 'series_order' => 1])
+            ->assertHasErrors(['Part 1 of this series is already "First"']);
+
+        expect($post->refresh()->series_id)->toBeNull();
+    });
+
+    test('set-post-series takes a post out of its series', function () {
+        $series = Series::factory()->create();
+        $post = BlogPost::factory()->draft()->create(['series_id' => $series->id, 'series_order' => 1]);
+
+        $result = mcpJson(BlogServer::actingAs(mcpAdmin())->tool(SetPostSeries::class, ['post_id' => $post->id, 'series_id' => null])->assertOk());
+
+        expect($post->refresh())->series_id->toBeNull()->series_order->toBeNull()
+            ->and($result['series'])->toBeNull()
+            ->and($result['left_series_id'])->toBe($series->id);
+    });
+
+    test('set-post-series needs confirm for a published post', function () {
+        $series = Series::factory()->create();
+        $post = BlogPost::factory()->published()->create();
+
+        BlogServer::actingAs(mcpAdmin())->tool(SetPostSeries::class, ['post_id' => $post->id, 'series_id' => $series->id])
+            ->assertHasErrors(['confirm: true']);
+
+        expect($post->refresh()->series_id)->toBeNull();
+
+        BlogServer::actingAs(mcpAdmin())->tool(SetPostSeries::class, ['post_id' => $post->id, 'series_id' => $series->id, 'confirm' => true])->assertOk();
+
+        expect($post->refresh())->series_id->toBe($series->id)->series_order->toBe(1);
+    });
+
+    test('set-post-series keeps a published post as it is without confirm when nothing changes', function () {
+        $series = Series::factory()->create();
+        $post = BlogPost::factory()->published()->create(['series_id' => $series->id, 'series_order' => 1]);
+
+        BlogServer::actingAs(mcpAdmin())->tool(SetPostSeries::class, ['post_id' => $post->id, 'series_id' => $series->id])->assertOk();
+    });
+
+    test('set-post-series rejects an unknown series or post, and needs series_id', function () {
+        $post = BlogPost::factory()->draft()->create();
+
+        BlogServer::actingAs(mcpAdmin())->tool(SetPostSeries::class, ['post_id' => $post->id, 'series_id' => 999])
+            ->assertHasErrors(['No series found with that id']);
+        BlogServer::actingAs(mcpAdmin())->tool(SetPostSeries::class, ['post_id' => 999, 'series_id' => null])
+            ->assertHasErrors(['No blog post found']);
+        BlogServer::actingAs(mcpAdmin())->tool(SetPostSeries::class, ['post_id' => $post->id])->assertHasErrors();
+    });
+
+    test('reorder-series renumbers every part', function () {
+        $series = Series::factory()->create();
+        $a = BlogPost::factory()->draft()->create(['series_id' => $series->id, 'series_order' => 1]);
+        $b = BlogPost::factory()->draft()->create(['series_id' => $series->id, 'series_order' => 2]);
+        $c = BlogPost::factory()->draft()->create(['series_id' => $series->id, 'series_order' => 7]);
+
+        $result = mcpJson(BlogServer::actingAs(mcpAdmin())->tool(ReorderSeries::class, [
+            'series_id' => $series->id,
+            'post_ids' => [$c->id, $a->id, $b->id],
+        ])->assertOk());
+
+        expect(array_column($result['posts'], 'id'))->toBe([$c->id, $a->id, $b->id])
+            ->and(array_column($result['posts'], 'series_order'))->toBe([1, 2, 3]);
+    });
+
+    test('reorder-series needs every part and only those', function () {
+        $series = Series::factory()->create();
+        $a = BlogPost::factory()->draft()->create(['series_id' => $series->id, 'series_order' => 1]);
+        $b = BlogPost::factory()->draft()->create(['series_id' => $series->id, 'series_order' => 2]);
+        $stranger = BlogPost::factory()->draft()->create();
+
+        BlogServer::actingAs(mcpAdmin())->tool(ReorderSeries::class, ['series_id' => $series->id, 'post_ids' => [$b->id]])
+            ->assertHasErrors(["Missing: {$a->id}."]);
+        BlogServer::actingAs(mcpAdmin())->tool(ReorderSeries::class, ['series_id' => $series->id, 'post_ids' => [$b->id, $a->id, $stranger->id]])
+            ->assertHasErrors(["Not in this series: {$stranger->id}"]);
+
+        expect($a->refresh()->series_order)->toBe(1);
+    });
+
+    test('reorder-series needs confirm to renumber a published part', function () {
+        $series = Series::factory()->create();
+        $live = BlogPost::factory()->published()->create(['series_id' => $series->id, 'series_order' => 1]);
+        $draft = BlogPost::factory()->draft()->create(['series_id' => $series->id, 'series_order' => 2]);
+
+        BlogServer::actingAs(mcpAdmin())->tool(ReorderSeries::class, ['series_id' => $series->id, 'post_ids' => [$draft->id, $live->id]])
+            ->assertHasErrors(['confirm: true']);
+
+        expect($live->refresh()->series_order)->toBe(1);
+
+        BlogServer::actingAs(mcpAdmin())->tool(ReorderSeries::class, ['series_id' => $series->id, 'post_ids' => [$draft->id, $live->id], 'confirm' => true])->assertOk();
+
+        expect($live->refresh()->series_order)->toBe(2);
+    });
+
+    test('create-blog-draft can make the next part of a series', function () {
+        $series = Series::factory()->create(['title' => 'Email']);
+        BlogPost::factory()->published()->create(['series_id' => $series->id, 'series_order' => 1]);
+
+        $post = mcpJson(BlogServer::actingAs(mcpAdmin())->tool(CreateBlogDraft::class, [
+            'title' => 'Part two',
+            'content' => '<p>More</p>',
+            'series_id' => $series->id,
+        ])->assertOk());
+
+        expect($post)->toMatchArray(['series_id' => $series->id, 'series_order' => 2, 'series_title' => 'Email', 'status' => 'draft']);
+    });
+
+    test('create-blog-draft creates nothing when the part number is taken', function () {
+        $series = Series::factory()->create();
+        BlogPost::factory()->draft()->create(['series_id' => $series->id, 'series_order' => 1]);
+
+        BlogServer::actingAs(mcpAdmin())->tool(CreateBlogDraft::class, [
+            'title' => 'Clash',
+            'content' => '<p>More</p>',
+            'series_id' => $series->id,
+            'series_order' => 1,
+        ])->assertHasErrors(['already']);
+
+        expect(BlogPost::where('title', 'Clash')->exists())->toBeFalse();
+    });
+
+    test('update-blog-draft moves a draft into, within and out of a series', function () {
+        $series = Series::factory()->create();
+        $post = BlogPost::factory()->draft()->create();
+
+        BlogServer::actingAs(mcpAdmin())->tool(UpdateBlogDraft::class, ['id' => $post->id, 'series_id' => $series->id])->assertOk();
+        expect($post->refresh())->series_id->toBe($series->id)->series_order->toBe(1);
+
+        BlogServer::actingAs(mcpAdmin())->tool(UpdateBlogDraft::class, ['id' => $post->id, 'series_order' => 3])->assertOk();
+        expect($post->refresh()->series_order)->toBe(3);
+
+        BlogServer::actingAs(mcpAdmin())->tool(UpdateBlogDraft::class, ['id' => $post->id, 'title' => 'Still in it'])->assertOk();
+        expect($post->refresh()->series_order)->toBe(3);
+
+        BlogServer::actingAs(mcpAdmin())->tool(UpdateBlogDraft::class, ['id' => $post->id, 'series_id' => null])->assertOk();
+        expect($post->refresh())->series_id->toBeNull()->series_order->toBeNull();
+
+        BlogServer::actingAs(mcpAdmin())->tool(UpdateBlogDraft::class, ['id' => $post->id, 'series_order' => 2])
+            ->assertHasErrors(['isn\'t in a series']);
+    });
+
+    test('list-blog-posts filters to a series in reading order', function () {
+        $series = Series::factory()->create();
+        $two = BlogPost::factory()->draft()->create(['series_id' => $series->id, 'series_order' => 2]);
+        $one = BlogPost::factory()->draft()->create(['series_id' => $series->id, 'series_order' => 1]);
+        BlogPost::factory()->draft()->create();
+
+        $posts = mcpJson(BlogServer::actingAs(mcpAdmin())->tool(ListBlogPosts::class, ['series_id' => $series->id])->assertOk())['posts'];
+
+        expect(array_column($posts, 'id'))->toBe([$one->id, $two->id])
+            ->and(array_column($posts, 'series_order'))->toBe([1, 2]);
+    });
+
+    test('a series made over MCP shows on the live parts', function () {
+        $series = mcpJson(BlogServer::actingAs(mcpAdmin())->tool(CreateSeries::class, ['title' => 'AI Email Handling'])->assertOk());
+        $one = BlogPost::factory()->published()->create(['title' => 'Forwarded note']);
+        $two = BlogPost::factory()->published()->create(['title' => 'My own app']);
+
+        foreach ([$one, $two] as $post) {
+            BlogServer::actingAs(mcpAdmin())->tool(SetPostSeries::class, ['post_id' => $post->id, 'series_id' => $series['id'], 'confirm' => true])->assertOk();
+        }
+
+        $this->get(route('blog.post', $two))->assertOk()->assertSee('AI Email Handling')->assertSee('Forwarded note');
+        $this->get('/blog/series/ai-email-handling')->assertOk()->assertSee('My own app');
     });
 });
