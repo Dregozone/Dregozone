@@ -31,7 +31,7 @@ return new class extends Migration
     /**
      * Postgres can't change an enum column with ->change() (Laravel writes a check constraint
      * into ALTER COLUMN, which Postgres rejects), so there the constraint is swapped by hand.
-     * Every other database (SQLite on Forge) keeps the original ->change().
+     * Every other database (MySQL on Forge, SQLite locally) keeps the original ->change().
      *
      * @param  list<string>  $statuses
      */
