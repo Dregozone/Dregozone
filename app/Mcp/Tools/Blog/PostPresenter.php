@@ -8,7 +8,7 @@ use App\Models\BlogPost;
 class PostPresenter
 {
     /**
-     * @return array{id: int, title: string, slug: string, status: string, published_at: ?string, updated_at: ?string}
+     * @return array{id: int, title: string, slug: string, status: string, published_at: ?string, updated_at: ?string, series_id: ?int, series_order: ?int}
      */
     public static function summary(BlogPost $post): array
     {
@@ -19,6 +19,8 @@ class PostPresenter
             'status' => $post->status,
             'published_at' => $post->published_at?->toIso8601String(),
             'updated_at' => $post->updated_at?->toIso8601String(),
+            'series_id' => $post->series_id,
+            'series_order' => $post->series_order,
         ];
     }
 
@@ -33,8 +35,7 @@ class PostPresenter
             'tags' => $post->tags ?? [],
             'header_image_id' => $post->image_id,
             'header_image_name' => $post->image?->name,
-            'series_id' => $post->series_id,
-            'series_order' => $post->series_order,
+            'series_title' => $post->series?->title,
             'content' => $post->content,
             'preview_url' => route('admin.blog.preview', $post->id),
             'public_url' => $post->status === 'published' ? route('blog.post', $post) : null,
