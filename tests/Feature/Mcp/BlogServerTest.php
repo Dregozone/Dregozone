@@ -1,6 +1,7 @@
 <?php
 
 use App\Mcp\Servers\BlogServer;
+use App\Mcp\Tools\Blog\AddLibraryImage;
 use App\Mcp\Tools\Blog\AttachHeaderImage;
 use App\Mcp\Tools\Blog\CreateBlogDraft;
 use App\Mcp\Tools\Blog\CreateSeries;
@@ -55,6 +56,7 @@ dataset('blog tools', [
     'update' => [UpdateBlogDraft::class, ['id' => 1, 'title' => 'Sneaky']],
     'images' => [ListLibraryImages::class, []],
     'attach' => [AttachHeaderImage::class, ['post_id' => 1, 'image_id' => 1]],
+    'add image' => [AddLibraryImage::class, ['name' => 'Sneaky', 'path' => '/images/blog/email-app/desktop-inbox.jpg']],
     'publish' => [PublishBlogPost::class, ['id' => 1, 'confirm' => true]],
     'list series' => [ListSeries::class, []],
     'read series' => [GetSeries::class, ['id' => 1]],
@@ -71,7 +73,7 @@ describe('access', function () {
 
         expect($names)->toEqualCanonicalizing([
             'list-blog-posts', 'get-blog-post', 'create-blog-draft', 'update-blog-draft',
-            'list-library-images', 'attach-header-image', 'publish-blog-post',
+            'list-library-images', 'add-library-image', 'attach-header-image', 'publish-blog-post',
             'list-series', 'get-series', 'create-series', 'update-series', 'set-post-series', 'reorder-series',
         ]);
     });
@@ -638,5 +640,124 @@ describe('series', function () {
 
         $this->get(route('blog.post', $two))->assertOk()->assertSee('AI Email Handling')->assertSee('Forwarded note');
         $this->get('/blog/series/ai-email-handling')->assertOk()->assertSee('My own app');
+    });
+});
+
+describe('add-library-image', function () {
+    /** A real PNG of the given size, as base64. */
+    function mcpPngBase64(int $width = 800, int $height = 450): string
+    {
+        $image = imagecreatetruecolor($width, $height);
+        ob_start();
+        imagepng($image);
+
+        return base64_encode((string) ob_get_clean());
+    }
+
+    test('adds an image from a file on the site', function () {
+        $result = mcpJson(BlogServer::actingAs(mcpAdmin())->tool(AddLibraryImage::class, [
+            'name' => 'Email on a laptop',
+            'path' => '/images/blog/email-app/desktop-inbox.jpg',
+        ])->assertOk());
+
+        $image = UploadedImage::library()->sole();
+
+        expect($result['image'])->toMatchArray(['id' => $image->id, 'name' => 'Email on a laptop', 'mime' => 'image/jpeg'])
+            ->and($image->base64_data)->toStartWith('data:image/jpeg;base64,')
+            ->and($image->binary())->toBe(file_get_contents(public_path('images/blog/email-app/desktop-inbox.jpg')));
+    });
+
+    test('accepts the path as a full site URL too', function () {
+        BlogServer::actingAs(mcpAdmin())->tool(AddLibraryImage::class, [
+            'name' => 'From a URL',
+            'path' => 'https://dregozone.com/images/blog/email-app/desktop-inbox.jpg',
+        ])->assertOk();
+
+        expect(UploadedImage::library()->count())->toBe(1);
+    });
+
+    test('adds an image from base64 or a data URI', function () {
+        $png = mcpPngBase64();
+
+        BlogServer::actingAs(mcpAdmin())->tool(AddLibraryImage::class, ['name' => 'Plain', 'image_base64' => $png])->assertOk();
+        BlogServer::actingAs(mcpAdmin())->tool(AddLibraryImage::class, ['name' => 'Data URI', 'image_base64' => 'data:image/jpeg;base64,'.$png])->assertOk();
+
+        // The type comes from the bytes, never from what the caller claims.
+        expect(UploadedImage::library()->pluck('base64_data')->map(fn ($data) => strstr($data, ',', true))->all())
+            ->toBe(['data:image/png;base64', 'data:image/png;base64']);
+    });
+
+    test('attaches the new image to a draft as its header in the same call', function () {
+        $draft = BlogPost::factory()->draft()->create();
+
+        $result = mcpJson(BlogServer::actingAs(mcpAdmin())->tool(AddLibraryImage::class, [
+            'name' => 'Part 2 header',
+            'image_base64' => mcpPngBase64(1600, 900),
+            'attach_to_post_id' => $draft->id,
+        ])->assertOk());
+
+        expect($draft->refresh()->image_id)->toBe($result['image']['id'])
+            ->and($result['post']['header_image_name'])->toBe('Part 2 header')
+            ->and($result['image']['suitable_for_social_card'])->toBeTrue()
+            ->and($result)->not->toHaveKey('note');
+    });
+
+    test('says when an image is too small or tall for a link card', function () {
+        $result = mcpJson(BlogServer::actingAs(mcpAdmin())->tool(AddLibraryImage::class, [
+            'name' => 'A phone screenshot',
+            'path' => '/images/blog/email-app/phone-inbox.jpg',
+        ])->assertOk());
+
+        expect($result['image']['suitable_for_social_card'])->toBeFalse()
+            ->and($result['note'])->toContain('link preview card');
+    });
+
+    test('refuses to attach to a published or missing post, and adds nothing', function () {
+        $live = BlogPost::factory()->published()->create();
+
+        BlogServer::actingAs(mcpAdmin())->tool(AddLibraryImage::class, ['name' => 'x', 'image_base64' => mcpPngBase64(), 'attach_to_post_id' => $live->id])
+            ->assertHasErrors(['This post is published']);
+        BlogServer::actingAs(mcpAdmin())->tool(AddLibraryImage::class, ['name' => 'x', 'image_base64' => mcpPngBase64(), 'attach_to_post_id' => 999])
+            ->assertHasErrors(['No blog post found']);
+
+        expect(UploadedImage::count())->toBe(0)
+            ->and($live->refresh()->image_id)->toBeNull();
+    });
+
+    test('refuses paths outside the blog image folder', function (string $path) {
+        BlogServer::actingAs(mcpAdmin())->tool(AddLibraryImage::class, ['name' => 'x', 'path' => $path])
+            ->assertHasErrors(['must be an image file on the site under /images/blog/']);
+
+        expect(UploadedImage::count())->toBe(0);
+    })->with([
+        'climbing out' => '/images/blog/../../.env',
+        'climbing out to public' => '/images/blog/../../favicon.ico',
+        'another public folder' => '/images/home/hero-aurora.webp',
+        'a folder, not a file' => '/images/blog/email-app',
+        'a missing file' => '/images/blog/nope.jpg',
+        'the root itself' => '/',
+    ]);
+
+    test('refuses SVG, non-images, bad base64 and oversized files', function (array $arguments, string $error) {
+        BlogServer::actingAs(mcpAdmin())->tool(AddLibraryImage::class, ['name' => 'x', ...$arguments])->assertHasErrors([$error]);
+
+        expect(UploadedImage::count())->toBe(0);
+    })->with([
+        'an svg on the site' => [['path' => '/images/blog/email-app/evolution.svg'], 'SVG isn\'t accepted'],
+        'an svg as base64' => [['image_base64' => base64_encode('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>')], 'SVG isn\'t accepted'],
+        'text' => [['image_base64' => base64_encode('hello, not an image')], 'isn\'t a JPEG, PNG, WebP or GIF'],
+        'not base64' => [['image_base64' => '***not base64***'], 'isn\'t valid base64'],
+        'over 2 MB' => [['image_base64' => base64_encode(str_repeat('a', AddLibraryImage::MAX_BYTES + 1))], 'over 2 MB'],
+    ]);
+
+    test('needs exactly one of path and image_base64', function () {
+        BlogServer::actingAs(mcpAdmin())->tool(AddLibraryImage::class, ['name' => 'x'])->assertHasErrors(['Give path']);
+        BlogServer::actingAs(mcpAdmin())->tool(AddLibraryImage::class, [
+            'name' => 'x',
+            'path' => '/images/blog/email-app/desktop-inbox.jpg',
+            'image_base64' => mcpPngBase64(),
+        ])->assertHasErrors(['not both']);
+
+        expect(UploadedImage::count())->toBe(0);
     });
 });

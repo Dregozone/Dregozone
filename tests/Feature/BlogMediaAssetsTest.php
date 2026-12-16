@@ -43,6 +43,7 @@ test('the AI email handling series images ship with the site', function (string 
     'mail-assistant/n-mail-activity.jpg',
     // Part 2: From a forwarded note to my own AI email app
     'email-app/evolution.svg',
+    'email-app/part-2-header.jpg',
     'email-app/desktop-inbox.jpg',
     'email-app/phone-inbox.jpg',
     'email-app/private.jpg',
