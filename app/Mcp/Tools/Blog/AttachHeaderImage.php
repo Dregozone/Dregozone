@@ -11,7 +11,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 
 #[IsIdempotent]
-#[Description('Set a draft\'s header image to an image from the admin image library (find ids with list-library-images). Works on drafts only.')]
+#[Description('Set a draft\'s header image to an image from the admin image library (find ids with list-library-images). Works on drafts and scheduled posts that aren\'t live yet.')]
 class AttachHeaderImage extends AdminTool
 {
     public function handle(Request $request): Response
@@ -27,8 +27,8 @@ class AttachHeaderImage extends AdminTool
             return Response::error('No blog post found with that id.');
         }
 
-        if ($post->status !== 'draft') {
-            return Response::error('This post is published. Only drafts can be changed with this tool: edit published posts in the admin.');
+        if ($post->isLive()) {
+            return Response::error('This post is live. Only drafts and scheduled posts can be changed with this tool: edit live posts in the admin.');
         }
 
         $image = UploadedImage::library()->find($validated['image_id']);
