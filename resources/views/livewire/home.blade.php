@@ -33,9 +33,12 @@
     <section class="relative -mt-16 h-[100svh] min-h-[680px] max-h-[1000px] overflow-hidden bg-void" data-plate-frame aria-labelledby="aurora-title">
         <div class="absolute inset-0" data-parallax="0.3">
             <div class="absolute -inset-6" data-tilt="16">
+                {{-- object-cover on a tall phone screen draws the 16:9 plate ~1.78× the viewport height wide, so
+                     sizes says so: phones get the sharp 1536w plate, and it stays the page's largest paint (LCP)
+                     rather than the video that fades in over it later. --}}
                 <img src="{{ asset('images/home/hero-aurora.webp') }}"
                     srcset="{{ asset('images/home/hero-aurora-960.webp') }} 960w, {{ asset('images/home/hero-aurora.webp') }} 1536w"
-                    sizes="100vw" width="1536" height="864" alt="" fetchpriority="high" decoding="async" data-plate
+                    sizes="max(100vw, 178vh)" width="1536" height="864" alt="" fetchpriority="high" decoding="async" data-plate
                     class="aurora-plate h-full w-full object-cover">
                 {{-- Generated with Wan 2.2 from the same plate; an enhancement only (see motion.js bindHeroVideo). --}}
                 <video wire:ignore data-hero-video muted loop playsinline preload="none" aria-hidden="true"

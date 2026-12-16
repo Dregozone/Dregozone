@@ -16,8 +16,6 @@
     <meta name="color-scheme" content="dark">
     <meta name="theme-color" content="#04060c">
     <title>@yield('code') · @yield('heading') · Anders Learmonth</title>
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=space-grotesk:400,500,600|jetbrains-mono:400,500&display=swap" rel="stylesheet">
     @if ($hasAssets)
         @vite(['resources/css/app.css'])
     @else
