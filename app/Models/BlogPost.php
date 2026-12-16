@@ -82,6 +82,12 @@ class BlogPost extends Model
         return $this->status === 'published' && $this->published_at?->isFuture() === true;
     }
 
+    /** Published with a publish date that has come: what the public may see (the same test as scopePublished). */
+    public function isLive(): bool
+    {
+        return $this->status === 'published' && $this->published_at !== null && $this->published_at->lte(now());
+    }
+
     public function series(): BelongsTo
     {
         return $this->belongsTo(Series::class);
