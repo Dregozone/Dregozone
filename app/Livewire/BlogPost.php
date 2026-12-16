@@ -9,6 +9,7 @@ use App\Support\StructuredData;
 use App\Support\ViewCounter;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -24,6 +25,13 @@ class BlogPost extends Component
 
     public function mount(BlogPostModel $post): void
     {
+        // Drafts and scheduled posts aren't public: the admin is sent to the preview, everyone else gets a 404.
+        if (! $post->isLive()) {
+            abort_unless(auth()->user()?->isAdmin(), 404);
+
+            throw new HttpResponseException(redirect()->route('admin.blog.preview', $post->id));
+        }
+
         $this->post = $post->load('image');
 
         // Count the view unless it's a bot, the admin, or a repeat visit within the window
