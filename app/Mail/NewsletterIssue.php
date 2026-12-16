@@ -44,8 +44,10 @@ class NewsletterIssue extends Mailable implements ShouldQueue
         return new Content(
             view: 'emails.newsletter-issue',
             with: [
-                'postUrl' => route('blog.post', $this->post),
-                'imageUrl' => $this->post->socialCardUrl(),
+                // A test of a post that isn't live yet links to the admin preview: its public page is a 404 until then.
+                'postUrl' => $this->post->isLive() ? route('blog.post', $this->post) : route('admin.blog.preview', $this->post->id),
+                'imageUrl' => $this->post->isLive() ? $this->post->socialCardUrl() : null,
+                'isLive' => $this->post->isLive(),
                 'summary' => $this->post->excerpt ?: Str::limit(strip_tags((string) $this->post->content), 400),
                 'unsubscribeUrl' => $this->subscriber->unsubscribeUrl(),
             ],
