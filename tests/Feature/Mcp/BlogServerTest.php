@@ -13,6 +13,7 @@ use App\Mcp\Tools\Blog\ListSeries;
 use App\Mcp\Tools\Blog\PublishBlogPost;
 use App\Mcp\Tools\Blog\ReorderSeries;
 use App\Mcp\Tools\Blog\SetPostSeries;
+use App\Mcp\Tools\Blog\UnscheduleBlogPost;
 use App\Mcp\Tools\Blog\UpdateBlogDraft;
 use App\Mcp\Tools\Blog\UpdateSeries;
 use App\Models\BlogPost;
@@ -20,6 +21,7 @@ use App\Models\Series;
 use App\Models\Tag;
 use App\Models\UploadedImage;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Mcp\Server\Testing\TestResponse;
 
@@ -58,6 +60,7 @@ dataset('blog tools', [
     'attach' => [AttachHeaderImage::class, ['post_id' => 1, 'image_id' => 1]],
     'add image' => [AddLibraryImage::class, ['name' => 'Sneaky', 'path' => '/images/blog/email-app/desktop-inbox.jpg']],
     'publish' => [PublishBlogPost::class, ['id' => 1, 'confirm' => true]],
+    'unschedule' => [UnscheduleBlogPost::class, ['id' => 1]],
     'list series' => [ListSeries::class, []],
     'read series' => [GetSeries::class, ['id' => 1]],
     'create series' => [CreateSeries::class, ['title' => 'Sneaky series']],
@@ -73,7 +76,7 @@ describe('access', function () {
 
         expect($names)->toEqualCanonicalizing([
             'list-blog-posts', 'get-blog-post', 'create-blog-draft', 'update-blog-draft',
-            'list-library-images', 'add-library-image', 'attach-header-image', 'publish-blog-post',
+            'list-library-images', 'add-library-image', 'attach-header-image', 'publish-blog-post', 'unschedule-blog-post',
             'list-series', 'get-series', 'create-series', 'update-series', 'set-post-series', 'reorder-series',
         ]);
     });
@@ -379,6 +382,110 @@ describe('publish-blog-post', function () {
             ->assertHasErrors(['already published']);
 
         expect($post->refresh()->published_at->equalTo($publishedAt))->toBeTrue();
+    });
+});
+
+describe('scheduling', function () {
+    beforeEach(fn () => $this->travelTo(CarbonImmutable::parse('2026-12-16 12:00:00', 'UTC')));
+
+    function mcpReadyDraft(array $attributes = []): BlogPost
+    {
+        return BlogPost::factory()->draft()->create(['title' => 'Andersverse', 'excerpt' => 'A good long excerpt', 'published_at' => null, ...$attributes]);
+    }
+
+    test('schedules a draft for a UK time, and it stays hidden until then', function () {
+        $post = mcpReadyDraft();
+
+        $result = mcpJson(BlogServer::actingAs(mcpAdmin())->tool(PublishBlogPost::class, [
+            'id' => $post->id, 'publish_at' => '2026-12-16 15:00', 'confirm' => true,
+        ])->assertOk());
+
+        expect($result)->toMatchArray(['status' => 'published', 'live' => false, 'scheduled' => true, 'goes_live_at_uk' => 'Wed 16 Dec 2026, 15:00 GMT'])
+            ->and($post->refresh()->published_at->toIso8601String())->toBe('2026-12-16T15:00:00+00:00');
+
+        auth()->forgetGuards();
+        $this->get(route('blog.post', $post))->assertNotFound();
+
+        $this->travelTo(CarbonImmutable::parse('2026-12-16 15:00:01', 'UTC'));
+        $this->get(route('blog.post', $post))->assertOk();
+    });
+
+    test('reads UK summer time, and respects an explicit offset', function () {
+        $summer = mcpReadyDraft();
+        $offset = mcpReadyDraft();
+
+        BlogServer::actingAs(mcpAdmin())->tool(PublishBlogPost::class, ['id' => $summer->id, 'publish_at' => '2027-06-01 15:00', 'confirm' => true])->assertOk();
+        BlogServer::actingAs(mcpAdmin())->tool(PublishBlogPost::class, ['id' => $offset->id, 'publish_at' => '2026-12-20T09:30:00-05:00', 'confirm' => true])->assertOk();
+
+        expect($summer->refresh()->published_at->toIso8601String())->toBe('2027-06-01T14:00:00+00:00')
+            ->and($offset->refresh()->published_at->toIso8601String())->toBe('2026-12-20T14:30:00+00:00');
+    });
+
+    test('refuses a time in the past, too far ahead, or unreadable', function (string $publishAt, string $error) {
+        $post = mcpReadyDraft();
+
+        BlogServer::actingAs(mcpAdmin())->tool(PublishBlogPost::class, ['id' => $post->id, 'publish_at' => $publishAt, 'confirm' => true])
+            ->assertHasErrors([$error]);
+
+        expect($post->refresh()->status)->toBe('draft');
+    })->with([
+        'past' => ['2026-12-16 11:00', 'in the past'],
+        'too soon' => ['2026-12-16 12:00:30', 'in the past'],
+        'over a year' => ['2028-01-01 10:00', 'more than a year away'],
+        'nonsense' => ['next blue moon', 'isn\'t a date and time'],
+    ]);
+
+    test('scheduling still needs confirm', function () {
+        $post = mcpReadyDraft();
+
+        BlogServer::actingAs(mcpAdmin())->tool(PublishBlogPost::class, ['id' => $post->id, 'publish_at' => '2026-12-16 15:00'])
+            ->assertHasErrors(['confirm: true']);
+
+        expect($post->refresh()->status)->toBe('draft');
+    });
+
+    test('reschedules a scheduled post, or publishes it now', function () {
+        $post = mcpReadyDraft();
+        BlogServer::actingAs(mcpAdmin())->tool(PublishBlogPost::class, ['id' => $post->id, 'publish_at' => '2026-12-16 15:00', 'confirm' => true])->assertOk();
+
+        BlogServer::actingAs(mcpAdmin())->tool(PublishBlogPost::class, ['id' => $post->id, 'publish_at' => '2026-12-17 14:00', 'confirm' => true])->assertOk();
+        expect($post->refresh()->published_at->toIso8601String())->toBe('2026-12-17T14:00:00+00:00');
+
+        BlogServer::actingAs(mcpAdmin())->tool(PublishBlogPost::class, ['id' => $post->id, 'confirm' => true])->assertOk();
+        expect($post->refresh()->isLive())->toBeTrue();
+    });
+
+    test('unschedule-blog-post takes a scheduled post back to a draft', function () {
+        $post = mcpReadyDraft();
+        BlogServer::actingAs(mcpAdmin())->tool(PublishBlogPost::class, ['id' => $post->id, 'publish_at' => '2026-12-16 15:00', 'confirm' => true])->assertOk();
+
+        $result = mcpJson(BlogServer::actingAs(mcpAdmin())->tool(UnscheduleBlogPost::class, ['id' => $post->id])->assertOk());
+
+        expect($result)->toMatchArray(['status' => 'draft', 'published_at' => null, 'scheduled' => false])
+            ->and($post->refresh()->status)->toBe('draft');
+
+        $this->travelTo(CarbonImmutable::parse('2026-12-16 16:00:00', 'UTC'));
+        auth()->forgetGuards();
+        $this->get(route('blog.post', $post))->assertNotFound();
+    });
+
+    test('unschedule-blog-post refuses a live post', function () {
+        $post = BlogPost::factory()->published()->create(['published_at' => now()->subDay()]);
+
+        BlogServer::actingAs(mcpAdmin())->tool(UnscheduleBlogPost::class, ['id' => $post->id])->assertHasErrors(['already live']);
+
+        expect($post->refresh()->isLive())->toBeTrue();
+    });
+
+    test('a scheduled post can still be edited and given a header before it goes live', function () {
+        $post = BlogPost::factory()->published()->create(['published_at' => now()->addHours(3)]);
+
+        BlogServer::actingAs(mcpAdmin())->tool(UpdateBlogDraft::class, ['id' => $post->id, 'title' => 'Fixed typo'])->assertOk();
+        BlogServer::actingAs(mcpAdmin())->tool(AttachHeaderImage::class, ['post_id' => $post->id, 'image_id' => mcpLibraryImage()->id])->assertOk();
+
+        expect($post->refresh())->title->toBe('Fixed typo')->status->toBe('published')
+            ->and($post->published_at->toIso8601String())->toBe(now()->addHours(3)->toIso8601String())
+            ->and($post->image_id)->not->toBeNull();
     });
 });
 
@@ -716,7 +823,7 @@ describe('add-library-image', function () {
         $live = BlogPost::factory()->published()->create();
 
         BlogServer::actingAs(mcpAdmin())->tool(AddLibraryImage::class, ['name' => 'x', 'image_base64' => mcpPngBase64(), 'attach_to_post_id' => $live->id])
-            ->assertHasErrors(['This post is published']);
+            ->assertHasErrors(['This post is live']);
         BlogServer::actingAs(mcpAdmin())->tool(AddLibraryImage::class, ['name' => 'x', 'image_base64' => mcpPngBase64(), 'attach_to_post_id' => 999])
             ->assertHasErrors(['No blog post found']);
 

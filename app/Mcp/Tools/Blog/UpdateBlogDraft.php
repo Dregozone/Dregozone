@@ -10,7 +10,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 
 #[IsIdempotent]
-#[Description('Change a draft\'s title, excerpt, content, tags or series. Only the fields given change; content and tags are replaced whole. Works on drafts only, and never publishes: use publish-blog-post for that.')]
+#[Description('Change a draft\'s title, excerpt, content, tags or series. Only the fields given change; content and tags are replaced whole. Works on drafts and scheduled posts that aren\'t live yet, and never changes when (or whether) a post is published: use publish-blog-post and unschedule-blog-post for that.')]
 class UpdateBlogDraft extends AdminTool
 {
     public function handle(Request $request): Response
@@ -37,8 +37,8 @@ class UpdateBlogDraft extends AdminTool
             return Response::error('No blog post found with that id.');
         }
 
-        if ($post->status !== 'draft') {
-            return Response::error('This post is published. Only drafts can be changed with this tool: edit published posts in the admin.');
+        if ($post->isLive()) {
+            return Response::error('This post is live. Only drafts and scheduled posts can be changed with this tool: edit live posts in the admin.');
         }
 
         if (array_key_exists('title', $validated)) {

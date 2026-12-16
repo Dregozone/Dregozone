@@ -8,7 +8,7 @@ use App\Models\BlogPost;
 class PostPresenter
 {
     /**
-     * @return array{id: int, title: string, slug: string, status: string, published_at: ?string, updated_at: ?string, series_id: ?int, series_order: ?int}
+     * @return array{id: int, title: string, slug: string, status: string, published_at: ?string, updated_at: ?string, series_id: ?int, series_order: ?int, live: bool, scheduled: bool}
      */
     public static function summary(BlogPost $post): array
     {
@@ -21,6 +21,8 @@ class PostPresenter
             'updated_at' => $post->updated_at?->toIso8601String(),
             'series_id' => $post->series_id,
             'series_order' => $post->series_order,
+            'live' => $post->isLive(),
+            'scheduled' => $post->status === 'published' && ! $post->isLive(),
         ];
     }
 
@@ -39,6 +41,7 @@ class PostPresenter
             'content' => $post->content,
             'preview_url' => route('admin.blog.preview', $post->id),
             'public_url' => $post->status === 'published' ? route('blog.post', $post) : null,
+            'goes_live_at_uk' => $post->status === 'published' && ! $post->isLive() ? $post->published_at?->setTimezone(PublishBlogPost::TIMEZONE)->format('D j M Y, H:i T') : null,
         ];
     }
 }
