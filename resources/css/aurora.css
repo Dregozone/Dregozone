@@ -332,17 +332,11 @@ html.theme-aurora {
         animation: aurora-flow 1.2s linear infinite;
     }
 
-    /* The live sky: fades in once its frame is ready, never pops. */
+    /* The live sky: fades in from first paint, never pops. A CSS animation rather than a class set by
+       motion.js, so the hero (the page's largest paint) never waits for scripts, and shows without JS. */
     .aurora-plate {
-        opacity: 0;
         filter: saturate(1.1) brightness(0.85);
-        transform: scale(1.08);
-        transition: opacity 2s var(--ease-aurora), transform 3.2s var(--ease-aurora);
-    }
-
-    [data-plate-frame].is-loaded .aurora-plate {
-        opacity: 1;
-        transform: scale(1);
+        animation: aurora-fade-in 2s var(--ease-aurora) both, aurora-settle 3.2s var(--ease-aurora) both;
     }
 
     .aurora-canvas {
@@ -479,6 +473,8 @@ html.theme-aurora {
 @keyframes aurora-spin { to { --aurora-angle: 360deg; } }
 @keyframes aurora-blink { 50% { opacity: 0; } }
 @keyframes aurora-flow { to { background-position: 10px 0; } }
+@keyframes aurora-fade-in { from { opacity: 0; } }
+@keyframes aurora-settle { from { transform: scale(1.08); } }
 @keyframes aurora-spinner {
     0% { content: '⠋'; } 12.5% { content: '⠙'; } 25% { content: '⠹'; } 37.5% { content: '⠸'; }
     50% { content: '⠼'; } 62.5% { content: '⠴'; } 75% { content: '⠦'; } 87.5% { content: '⠧'; }
