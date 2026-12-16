@@ -45,8 +45,8 @@ class AddLibraryImage extends AdminTool
                 return Response::error('No blog post found with that id. Nothing was added.');
             }
 
-            if ($post->status !== 'draft') {
-                return Response::error('This post is published. Only drafts can have their header set with this tool: change published posts in the admin. Nothing was added.');
+            if ($post->isLive()) {
+                return Response::error('This post is live. Only drafts and scheduled posts can have their header set with this tool: change live posts in the admin. Nothing was added.');
             }
         }
 
@@ -151,7 +151,7 @@ class AddLibraryImage extends AdminTool
             'name' => $schema->string()->description('A name for the image in the library, such as "email-app-part-2".')->required(),
             'path' => $schema->string()->description('An image already on the site, under /images/blog/ (for example /images/blog/email-app/header.jpg). Give this or image_base64.'),
             'image_base64' => $schema->string()->description('The image as base64, or as a data: URI. Give this or path.'),
-            'attach_to_post_id' => $schema->integer()->description('A draft to make this image the header of.'),
+            'attach_to_post_id' => $schema->integer()->description('A draft or scheduled post to make this image the header of.'),
         ];
     }
 }
