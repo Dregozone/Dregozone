@@ -522,9 +522,34 @@ function bindAurora() {
 }
 
 /**
- * Hero video: an enhancement over the still plate, never a replacement. It loads only once the
- * page is idle, plays only while visible, and is skipped for reduced motion and data-saver visitors.
+ * Hero video: an enhancement over the still plate, never a replacement. It plays only while visible,
+ * and is skipped for reduced motion and data-saver visitors.
+ *
+ * It waits for the visitor's first scroll, tap, click or key press. The browser stops measuring the
+ * page's largest paint (LCP) at that moment, so the video can never become the LCP: started any
+ * earlier, its first frame would replace the plate as the largest paint (a full-screen video beats an
+ * upscaled image) and report LCP seconds late, both to visitors' Core Web Vitals and to Lighthouse in
+ * CI, where it made the performance score depend on a race. Before that, the plate and the aurora
+ * canvas are the hero. On a later visit to the home page within the site (wire:navigate) the visitor
+ * has already interacted, so it starts as soon as the page is idle.
  */
+const LCP_ENDING_EVENTS = ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'];
+let hasInteracted = false;
+const afterFirstInteraction = [];
+
+LCP_ENDING_EVENTS.forEach((type) => window.addEventListener(type, () => {
+    if (hasInteracted) {
+        return;
+    }
+
+    hasInteracted = true;
+    afterFirstInteraction.splice(0).forEach((callback) => callback());
+}, { capture: true, once: true, passive: true }));
+
+function whenInteracted(callback) {
+    hasInteracted ? callback() : afterFirstInteraction.push(callback);
+}
+
 function bindHeroVideo() {
     const saveData = navigator.connection?.saveData === true;
 
@@ -553,7 +578,7 @@ function bindHeroVideo() {
             }).observe(video);
         };
 
-        (window.requestIdleCallback ?? ((callback) => setTimeout(callback, 1200)))(start);
+        whenInteracted(() => (window.requestIdleCallback ?? ((callback) => setTimeout(callback, 1200)))(start));
     });
 }
 
