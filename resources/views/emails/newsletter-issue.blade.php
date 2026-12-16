@@ -8,7 +8,7 @@
 <body style="margin: 0; padding: 24px; background: #f5f5f4; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #1c1917;">
     <div style="max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 12px; overflow: hidden;">
         @if ($isTest)
-            <p style="margin: 0; padding: 8px 24px; background: #fef3c7; color: #92400e; font-size: 13px;">Test send: only you received this.</p>
+            <p style="margin: 0; padding: 8px 24px; background: #fef3c7; color: #92400e; font-size: 13px;">Test send: only you received this.@unless ($isLive) This post isn't published yet, so its link opens the admin preview (sign in first).@endunless</p>
         @endif
 
         @if ($imageUrl)
