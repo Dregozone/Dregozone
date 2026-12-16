@@ -19,3 +19,8 @@ Schedule::command('backup:email-db')
     ->timezone('Europe/London')
     ->onOneServer()
     ->withoutOverlapping();
+
+// Email the admin the minute a post goes live, including scheduled posts when their time comes.
+Schedule::command('blog:notify-went-live')
+    ->everyMinute()
+    ->withoutOverlapping();
