@@ -34,8 +34,8 @@
         <div class="absolute inset-0" data-parallax="0.3">
             <div class="absolute -inset-6" data-tilt="16">
                 {{-- object-cover on a tall phone screen draws the 16:9 plate ~1.78× the viewport height wide, so
-                     sizes says so: phones get the sharp 1536w plate, and it stays the page's largest paint (LCP)
-                     rather than the video that fades in over it later. --}}
+                     sizes says so: phones get the sharp 1536w plate. It's the page's largest paint (LCP); the video
+                     over it waits for the first interaction, when LCP stops being measured (see bindHeroVideo). --}}
                 <img src="{{ asset('images/home/hero-aurora.webp') }}"
                     srcset="{{ asset('images/home/hero-aurora-960.webp') }} 960w, {{ asset('images/home/hero-aurora.webp') }} 1536w"
                     sizes="max(100vw, 178vh)" width="1536" height="864" alt="" fetchpriority="high" decoding="async" data-plate
