@@ -8,7 +8,7 @@ use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
 
-#[Description('Create a new blog post as a draft. It is never published by this tool: use publish-blog-post for that. Content is raw HTML, rendered inside the site\'s prose styles.')]
+#[Description('Create a new blog post as a draft. It is never published by this tool: use publish-blog-post for that. Content is raw HTML, rendered inside the site\'s prose styles. Give series_id to make it the next part of a series.')]
 class CreateBlogDraft extends AdminTool
 {
     public function handle(Request $request): Response
@@ -19,7 +19,8 @@ class CreateBlogDraft extends AdminTool
             'excerpt' => ['nullable', 'string', 'max:500'],
             'tags' => ['nullable', 'array'],
             'tags.*' => ['string', 'min:1', 'max:100'],
-        ]);
+            ...SeriesPlacement::rules(),
+        ], SeriesPlacement::messages());
 
         $post = new BlogPost;
         $post->title = $validated['title'];
@@ -29,6 +30,11 @@ class CreateBlogDraft extends AdminTool
         $post->tags = DraftWriter::tags($validated['tags'] ?? []);
         $post->status = 'draft';
         $post->published_at = null;
+
+        if ($error = SeriesPlacement::apply($post, $validated)) {
+            return Response::error($error);
+        }
+
         $post->save();
 
         return Response::json(PostPresenter::full($post->refresh()));
@@ -41,6 +47,8 @@ class CreateBlogDraft extends AdminTool
             'content' => $schema->string()->description('The post body as HTML.')->required(),
             'excerpt' => $schema->string()->description('A short summary shown in lists and link previews (up to 500 characters). Needed, at 10 characters or more, before publishing.'),
             'tags' => $schema->array()->items($schema->string())->description('Tag names. New tags are created.'),
+            'series_id' => $schema->integer()->description('A series to put the draft in (find ids with list-series).'),
+            'series_order' => $schema->integer()->description('Its part number in the series, 1 to 999. Default: the next free one.'),
         ];
     }
 }
