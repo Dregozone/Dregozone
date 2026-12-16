@@ -33,9 +33,21 @@ class BlogPost extends Model
         'tags' => 'array',
         'published_at' => 'datetime',
         'content_updated_at' => 'datetime',
+        'live_notified_at' => 'datetime',
         'views' => 'integer',
         'series_order' => 'integer',
     ];
+
+    protected static function booted(): void
+    {
+        // A post taken back to a draft, or moved to a future date, will go live again:
+        // clear the mark so the admin hears about that go-live too (blog:notify-went-live).
+        static::saving(function (BlogPost $post): void {
+            if (! $post->isLive()) {
+                $post->live_notified_at = null;
+            }
+        });
+    }
 
     /** Whole minutes to read the post, at about 230 words a minute. */
     public function readingMinutes(): int
@@ -73,6 +85,12 @@ class BlogPost extends Model
     public function isLive(): bool
     {
         return $this->status === 'published' && $this->published_at !== null && $this->published_at->lte(now());
+    }
+
+    /** Live, but the admin hasn't been emailed that it went live yet. */
+    public function scopeAwaitingLiveNotification($query)
+    {
+        return $query->published()->whereNull('live_notified_at');
     }
 
     public function series(): BelongsTo

@@ -11,3 +11,8 @@ Artisan::command('inspire', function () {
 Schedule::command('contact:remind-unanswered')
     ->dailyAt('08:45')
     ->timezone('Europe/London');
+
+// Email the admin the minute a post goes live, including scheduled posts when their time comes.
+Schedule::command('blog:notify-went-live')
+    ->everyMinute()
+    ->withoutOverlapping();
