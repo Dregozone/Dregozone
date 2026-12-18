@@ -15,6 +15,38 @@
             </a>
         </div>
 
+        <!-- Freshness -->
+        @php
+            $daysLabel = fn (?int $days) => match (true) {
+                $days === null => 'never',
+                $days === 0 => 'today',
+                $days === 1 => '1 day ago',
+                default => $days.' days ago',
+            };
+        @endphp
+        <dl class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6" data-freshness>
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 px-4 py-3">
+                <dt class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Last post</dt>
+                <dd class="mt-1 text-lg font-semibold {{ ($freshness['days_since_last_post'] ?? PHP_INT_MAX) > 30 ? 'text-amber-600 dark:text-amber-400' : 'text-gray-900 dark:text-white' }}">
+                    {{ $daysLabel($freshness['days_since_last_post']) }}
+                </dd>
+            </div>
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 px-4 py-3">
+                <dt class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">/now updated</dt>
+                <dd class="mt-1 text-lg font-semibold {{ ($freshness['days_since_now_updated'] ?? PHP_INT_MAX) > 60 ? 'text-amber-600 dark:text-amber-400' : 'text-gray-900 dark:text-white' }}">
+                    {{ $daysLabel($freshness['days_since_now_updated']) }}
+                </dd>
+            </div>
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 px-4 py-3">
+                <dt class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Scheduled</dt>
+                <dd class="mt-1 text-lg font-semibold text-gray-900 dark:text-white">{{ $freshness['scheduled_posts'] }}</dd>
+            </div>
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 px-4 py-3">
+                <dt class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Drafts</dt>
+                <dd class="mt-1 text-lg font-semibold text-gray-900 dark:text-white">{{ $freshness['draft_posts'] }}</dd>
+            </div>
+        </dl>
+
         @if (session('message'))
             <div class="mb-6 bg-green-50 dark:bg-green-900 border border-green-200 dark:border-green-700 rounded-lg p-4">
                 <div class="flex items-center">
@@ -50,7 +82,8 @@
                         class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
                         <option value="">All Status</option>
                         <option value="draft">Draft</option>
-                        <option value="published">Published</option>
+                        <option value="published">Published (live)</option>
+                        <option value="scheduled">Scheduled</option>
                     </select>
                 </div>
                 <div>
@@ -140,12 +173,20 @@
                                         </div>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap">
-                                        <span
-                                            class="px-3 py-1 rounded-full text-xs font-medium
-                                            @if ($post->status === 'published') bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200
-                                            @else bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200 @endif">
-                                            {{ ucfirst($post->status) }}
-                                        </span>
+                                        @if ($post->isScheduled())
+                                            <span data-scheduled-badge
+                                                title="Goes live {{ $post->published_at->timezone('Europe/London')->format('j M Y, H:i') }}"
+                                                class="px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+                                                Scheduled · goes live {{ $post->published_at->timezone('Europe/London')->format('j M') }}
+                                            </span>
+                                        @else
+                                            <span
+                                                class="px-3 py-1 rounded-full text-xs font-medium
+                                                @if ($post->status === 'published') bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200
+                                                @else bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200 @endif">
+                                                {{ ucfirst($post->status) }}
+                                            </span>
+                                        @endif
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
                                         {{ number_format($post->views) }}
@@ -163,7 +204,7 @@
                                                 class="text-blue-600 dark:text-blue-400 hover:text-blue-900 dark:hover:text-blue-300">
                                                 Edit
                                             </a>
-                                            @if ($post->status === 'published')
+                                            @if ($post->status === 'published' && ! $post->isScheduled())
                                                 <a href="{{ route('blog.post', $post) }}" target="_blank"
                                                     class="text-green-600 dark:text-green-400 hover:text-green-900 dark:hover:text-green-300">
                                                     View

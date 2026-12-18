@@ -81,6 +81,19 @@ class BlogPost extends Model
             ->where('published_at', '<=', now());
     }
 
+    /** Marked published, but with a go-live date still in the future. */
+    public function scopeScheduled($query)
+    {
+        return $query->where('status', 'published')
+            ->where('published_at', '>', now());
+    }
+
+    /** Whether the post is marked published but won't go live until a future date. */
+    public function isScheduled(): bool
+    {
+        return $this->status === 'published' && $this->published_at?->isFuture() === true;
+    }
+
     /** Published with a publish date that has come: what the public may see (the same test as scopePublished). */
     public function isLive(): bool
     {

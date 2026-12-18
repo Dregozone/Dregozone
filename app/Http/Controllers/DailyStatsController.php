@@ -6,6 +6,7 @@ use App\Models\ContactMessage;
 use App\Models\Login;
 use App\Models\NewsletterSubscriber;
 use App\Models\User;
+use App\Support\Freshness;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -50,6 +51,8 @@ class DailyStatsController extends Controller
             'newsletter_subscribers' => NewsletterSubscriber::query()->active()->count(),
             'contact_messages' => ContactMessage::query()->whereBetween('created_at', [$start, $end])->count(),
             'unanswered_work_requests' => ContactMessage::query()->unansweredWorkRequests()->count(),
+            // Freshness, as of now rather than the reported day.
+            ...Freshness::summary(),
         ]);
     }
 }
