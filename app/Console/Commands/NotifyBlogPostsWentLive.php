@@ -9,8 +9,9 @@ use Illuminate\Support\Facades\Mail;
 use Throwable;
 
 /**
- * Emails the admin when a post goes live: when a scheduled post's time comes, or straight
- * after one is published now. Runs every minute from the scheduler (routes/console.php).
+ * Emails the admin when a post goes live. A post published now is emailed about straight after
+ * it's saved (BlogPost::booted); a scheduled post is picked up by the hourly run in
+ * routes/console.php, so its email can arrive up to an hour after it goes live.
  */
 class NotifyBlogPostsWentLive extends Command
 {

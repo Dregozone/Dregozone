@@ -27,7 +27,7 @@ class IssueBlogMcpToken extends Command
             return self::FAILURE;
         }
 
-        $tokens = $admin->tokens()->where('abilities', 'like', '%"'.BlogServer::TOKEN_ABILITY.'"%');
+        $tokens = $admin->tokens()->whereLike('abilities', '%"'.BlogServer::TOKEN_ABILITY.'"%');
 
         if ($this->option('revoke')) {
             $count = $tokens->delete();

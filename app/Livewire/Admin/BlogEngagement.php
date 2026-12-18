@@ -116,10 +116,10 @@ class BlogEngagement extends Component
                 $term = '%'.$search.'%';
 
                 $query->where(function (Builder $query) use ($term): void {
-                    $query->where('users.name', 'like', $term)
-                        ->orWhere('users.email', 'like', $term)
-                        ->orWhere('blog_posts.title', 'like', $term)
-                        ->orWhere('blog_posts.slug', 'like', $term);
+                    $query->whereLike('users.name', $term)
+                        ->orWhereLike('users.email', $term)
+                        ->orWhereLike('blog_posts.title', $term)
+                        ->orWhereLike('blog_posts.slug', $term);
                 });
             })
             ->when($this->postId !== '', function (Builder $query) use ($table): void {

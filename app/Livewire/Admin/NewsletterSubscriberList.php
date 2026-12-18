@@ -49,7 +49,7 @@ class NewsletterSubscriberList extends Component
         $query = NewsletterSubscriber::query();
 
         if ($this->search) {
-            $query->where('email', 'like', '%'.$this->search.'%');
+            $query->whereLike('email', '%'.$this->search.'%');
         }
 
         if ($this->status === 'subscribed') {
