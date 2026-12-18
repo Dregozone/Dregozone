@@ -68,6 +68,7 @@
     @if (filled(config('services.turnstile.site_key')))
         <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
     @endif
+    <x-cloudflare-analytics />
 </head>
 
 <body class="min-h-full bg-void font-display text-ink antialiased selection:bg-glow-teal/30 selection:text-white">

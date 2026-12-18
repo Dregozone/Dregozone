@@ -71,7 +71,14 @@
             <ul>
                 <li><strong>Blog post view counts</strong> — individual page views are counted anonymously to understand which content is most popular. No personally identifiable information is stored alongside view counts.</li>
             </ul>
-            <p>I do <strong>not</strong> currently use third-party analytics, advertising networks, or tracking pixels.</p>
+            @if ($analyticsEnabled)
+                <ul>
+                    <li><strong>Website analytics</strong> — I use <a href="https://www.cloudflare.com/web-analytics/" rel="noopener">Cloudflare Web Analytics</a> to see which pages are visited and which sites visitors arrive from. When a public page loads, a small script sends Cloudflare the page address, the referring site, your browser and device type, your approximate country, and page load timings. It sets <strong>no cookies</strong>, does not use local storage, and does not fingerprint or follow you across sites. Your IP address is used by Cloudflare only to deliver the request and work out the country; it is not stored with the analytics. It never runs on the admin, sign-in or account settings pages.</li>
+                </ul>
+                <p>I do <strong>not</strong> use advertising networks or tracking pixels.</p>
+            @else
+                <p>I do <strong>not</strong> currently use third-party analytics, advertising networks, or tracking pixels.</p>
+            @endif
 
             <hr>
 
@@ -96,6 +103,12 @@
                         <td>Anonymous page view counting</td>
                         <td>Legitimate interests (Art. 6(1)(f))</td>
                     </tr>
+                    @if ($analyticsEnabled)
+                        <tr>
+                            <td>Cookieless website analytics (Cloudflare Web Analytics)</td>
+                            <td>Legitimate interests (Art. 6(1)(f))</td>
+                        </tr>
+                    @endif
                     <tr>
                         <td>Maintaining operational backups and restoring the website after an incident</td>
                         <td>Legitimate interests (Art. 6(1)(f))</td>
@@ -224,6 +237,13 @@
                 browser and device, such as your IP address, when the check runs. It is used only to prevent spam
                 and abuse.
             </p>
+            @if ($analyticsEnabled)
+                <p>
+                    Website analytics are provided by Cloudflare Web Analytics, as described in section 2(c).
+                    Cloudflare processes this data as a processor on my behalf; see
+                    <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Cloudflare's privacy policy</a>.
+                </p>
+            @endif
 
             <hr>
 

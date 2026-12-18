@@ -20,3 +20,10 @@ test('service worker bumps its cache version so stale page caches are purged', f
         ->toContain("const CACHE_NAME = 'dregozone-v2';")
         ->not->toContain("const PRECACHE_URLS = ['/', OFFLINE_URL];");
 });
+
+test('service worker leaves cross-origin requests such as the analytics beacon to the network', function () {
+    // static.cloudflareinsights.com is cross-origin, so it must never be cached or intercepted.
+    expect(serviceWorkerSource())
+        ->toContain('const isSameOrigin = event.request.url.startsWith(self.location.origin);')
+        ->toContain('if (!isSameOrigin || !CACHEABLE_DESTINATIONS.includes(event.request.destination)) {');
+});
