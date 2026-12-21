@@ -12,7 +12,10 @@ Schedule::command('contact:remind-unanswered')
     ->dailyAt('08:45')
     ->timezone('Europe/London');
 
-// Email the admin the minute a post goes live, including scheduled posts when their time comes.
+// Email the admin when a scheduled post goes live. A post published now is emailed about
+// straight away (BlogPost::booted), so this only has to catch scheduled posts: hourly, so the
+// app and its database can sleep between runs. The lock expires after 10 minutes, so a run cut
+// off part-way can't hold the next ones back for a day.
 Schedule::command('blog:notify-went-live')
-    ->everyMinute()
-    ->withoutOverlapping();
+    ->hourly()
+    ->withoutOverlapping(10);

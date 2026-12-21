@@ -46,8 +46,8 @@ class ProjectList extends Component
 
         if ($this->search) {
             $query->where(function ($q) {
-                $q->where('title', 'like', '%'.$this->search.'%')
-                    ->orWhere('description', 'like', '%'.$this->search.'%');
+                $q->whereLike('title', '%'.$this->search.'%')
+                    ->orWhereLike('description', '%'.$this->search.'%');
             });
         }
 
