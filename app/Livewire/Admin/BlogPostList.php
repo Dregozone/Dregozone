@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Models\BlogPost;
+use App\Support\Freshness;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -85,6 +86,7 @@ class BlogPostList extends Component
 
         return view('livewire.admin.blog-post-list', [
             'posts' => $posts,
+            'freshness' => Freshness::summary(),
         ]);
     }
 }
