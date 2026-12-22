@@ -122,12 +122,12 @@ describe('admin blog list', function () {
     });
 });
 
-test('the database backup is scheduled nightly on one server without overlapping', function () {
+test('the database backup is scheduled weekly on Sunday morning on one server without overlapping', function () {
     $event = collect(app(Schedule::class)->events())
         ->first(fn (Event $event) => str_contains($event->command, 'backup:email-db'));
 
     expect($event)->not->toBeNull()
-        ->and($event->expression)->toBe('15 3 * * *')
+        ->and($event->expression)->toBe('15 3 * * 0')
         ->and($event->timezone)->toBe('Europe/London')
         ->and($event->onOneServer)->toBeTrue()
         ->and($event->withoutOverlapping)->toBeTrue();
