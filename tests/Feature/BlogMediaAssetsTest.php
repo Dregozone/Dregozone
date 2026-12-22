@@ -55,6 +55,15 @@ test('the AI email handling series images ship with the site', function (string 
     'email-app/actions.jpg',
 ]);
 
+test('the CalmTube post images ship with the site', function (string $file) {
+    expect(public_path("images/blog/calm-tube/{$file}"))->toBeFile();
+})->with([
+    'header.jpg',
+    'feed.jpg',
+    'same-video.jpg',
+    'weekly-cap.jpg',
+]);
+
 test('blog videos stay small enough to keep in git', function () {
     $videos = glob(public_path('videos/blog/*.mp4'));
 
