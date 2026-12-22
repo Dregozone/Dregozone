@@ -89,10 +89,10 @@ test('unsubscribe with valid email and key succeeds', function () {
         'email' => 'unsub@example.com',
         'is_subscribed' => true,
         'subscribed_at' => now(),
-        'secret_key' => 'valid-secret-key-string-that-is-long-enough-for-testing-purposes-here',
+        'secret_key' => 'valid-secret-key-string-that-is-long-enough-for-testing-purposes',
     ]);
 
-    $this->get('/emails/unsubscribe?email=unsub@example.com&key=valid-secret-key-string-that-is-long-enough-for-testing-purposes-here')
+    $this->get('/emails/unsubscribe?email=unsub@example.com&key=valid-secret-key-string-that-is-long-enough-for-testing-purposes')
         ->assertSuccessful();
 
     expect($subscriber->fresh()->is_subscribed)->toBeFalse();

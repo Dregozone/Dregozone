@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Artisan;
 
 class BlogPost extends Model
 {
@@ -45,6 +46,15 @@ class BlogPost extends Model
         static::saving(function (BlogPost $post): void {
             if (! $post->isLive()) {
                 $post->live_notified_at = null;
+            }
+        });
+
+        // A post that is live now and not yet emailed about (published now, or a scheduled one
+        // edited after its time) is emailed about straight after the response, rather than
+        // waiting for the hourly check, which only has to catch scheduled posts going live.
+        static::saved(function (BlogPost $post): void {
+            if ($post->isLive() && $post->live_notified_at === null) {
+                dispatch(fn () => Artisan::call('blog:notify-went-live'))->afterResponse();
             }
         });
     }

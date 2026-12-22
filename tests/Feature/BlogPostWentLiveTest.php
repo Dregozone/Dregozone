@@ -129,10 +129,35 @@ test('a failed send is tried again on the next run', function () {
     expect($post->refresh()->live_notified_at)->toBeNull();
 });
 
-test('the check runs every minute', function () {
+test('the check runs hourly, with a lock that expires', function () {
     $event = collect(app(Schedule::class)->events())
         ->first(fn ($event) => str_contains($event->command, 'blog:notify-went-live'));
 
     expect($event)->not->toBeNull()
-        ->and($event->expression)->toBe('* * * * *');
+        ->and($event->expression)->toBe('0 * * * *')
+        ->and($event->withoutOverlapping)->toBeTrue()
+        ->and($event->expiresAt)->toBe(10);
+});
+
+test('a post published now is emailed about straight away, without waiting for the hourly check', function () {
+    $post = BlogPost::factory()->draft()->create();
+
+    $post->update(['status' => 'published', 'published_at' => now()]);
+    app()->terminate();
+
+    Mail::assertSent(BlogPostWentLive::class, 1);
+    Mail::assertSent(BlogPostWentLive::class, fn (BlogPostWentLive $mail) => $mail->post->is($post));
+    expect($post->refresh()->live_notified_at)->not->toBeNull();
+
+    runGoLiveCheck();
+    Mail::assertSent(BlogPostWentLive::class, 1);
+});
+
+test('scheduling a post, or editing one already emailed about, sends nothing at once', function () {
+    BlogPost::factory()->published()->create(['published_at' => now()->addHour()]);
+    $live = BlogPost::factory()->published()->create(['published_at' => now()->subWeek(), 'live_notified_at' => now()->subWeek()]);
+    $live->update(['title' => 'A fixed typo']);
+    app()->terminate();
+
+    Mail::assertNothingSent();
 });

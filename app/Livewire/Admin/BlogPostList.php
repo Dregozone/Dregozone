@@ -56,8 +56,8 @@ class BlogPostList extends Component
 
         if ($this->search) {
             $query->where(function ($q) {
-                $q->where('title', 'like', '%'.$this->search.'%')
-                    ->orWhere('excerpt', 'like', '%'.$this->search.'%');
+                $q->whereLike('title', '%'.$this->search.'%')
+                    ->orWhereLike('excerpt', '%'.$this->search.'%');
             });
         }
 
