@@ -10,7 +10,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                 </svg>
                 <span class="font-mono text-xs uppercase tracking-widest text-glow-violet">Preview Mode</span>
-                <span class="text-mute">{{ $post->status === 'published' ?'This is how the published post appears' : 'This blog post is not yet published' }}</span>
+                <span class="text-mute">{{ $post->isScheduled() ? 'Scheduled to go live on '.$post->publishTimeLabel() : ($post->status === 'published' ? 'This is how the published post appears' : 'This blog post is not yet published') }}</span>
                 <a href="{{ route('admin.blog.edit', $post->id) }}" class="font-mono text-xs text-ink underline-offset-2 transition-colors hover:text-glow-teal hover:underline">Back to Editor →</a>
             </div>
 

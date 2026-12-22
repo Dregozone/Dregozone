@@ -25,6 +25,11 @@ class BlogPostList extends Component
         $this->resetPage();
     }
 
+    public function updatingStatus()
+    {
+        $this->resetPage();
+    }
+
     public function deletePost($postId)
     {
         $post = BlogPost::findOrFail($postId);
@@ -55,9 +60,12 @@ class BlogPostList extends Component
             });
         }
 
-        if ($this->status) {
-            $query->where('status', $this->status);
-        }
+        match ($this->status) {
+            'draft' => $query->where('status', 'draft'),
+            'scheduled' => $query->scheduled(),
+            'published' => $query->published(),
+            default => null,
+        };
 
         switch ($this->sortBy) {
             case 'oldest':
