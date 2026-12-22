@@ -14,7 +14,7 @@ use Throwable;
 class PublishBlogPost extends AdminTool
 {
     /** Times without an offset are the site owner's, in the UK. */
-    public const TIMEZONE = 'Europe/London';
+    public const TIMEZONE = BlogPost::TIMEZONE;
 
     public const MAX_DAYS_AHEAD = 366;
 

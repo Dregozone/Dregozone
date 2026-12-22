@@ -15,6 +15,9 @@ class BlogPost extends Model
 {
     use HasFactory;
 
+    /** Publish times are entered and shown in the site owner's timezone, and stored in UTC. */
+    public const TIMEZONE = 'Europe/London';
+
     protected $fillable = [
         'title',
         'slug',
@@ -91,23 +94,37 @@ class BlogPost extends Model
             ->where('published_at', '<=', now());
     }
 
-    /** Marked published, but with a go-live date still in the future. */
+    /** Published with a publish date that has come: what the public may see (the same test as scopePublished). */
+    public function isLive(): bool
+    {
+        return $this->status === 'published' && $this->published_at !== null && $this->published_at->lte(now());
+    }
+
+    /** Set to go live by itself at a future publish date (stored as published, hidden until then). */
+    public function isScheduled(): bool
+    {
+        return $this->status === 'published' && $this->published_at !== null && $this->published_at->gt(now());
+    }
+
     public function scopeScheduled($query)
     {
         return $query->where('status', 'published')
             ->where('published_at', '>', now());
     }
 
-    /** Whether the post is marked published but won't go live until a future date. */
-    public function isScheduled(): bool
+    /**
+     * The status to show in the admin: draft, scheduled or published. Worked out from the clock,
+     * so a scheduled post becomes published the moment its time comes.
+     */
+    public function displayStatus(): string
     {
-        return $this->status === 'published' && $this->published_at?->isFuture() === true;
+        return $this->isScheduled() ? 'scheduled' : $this->status;
     }
 
-    /** Published with a publish date that has come: what the public may see (the same test as scopePublished). */
-    public function isLive(): bool
+    /** The publish date and time in UK time, such as "Thu 24 Dec 2026, 09:00 GMT". */
+    public function publishTimeLabel(): ?string
     {
-        return $this->status === 'published' && $this->published_at !== null && $this->published_at->lte(now());
+        return $this->published_at?->copy()->timezone(self::TIMEZONE)->format('D j M Y, H:i T');
     }
 
     /** Live, but the admin hasn't been emailed that it went live yet. */

@@ -62,9 +62,9 @@ class BlogPostList extends Component
         }
 
         match ($this->status) {
-            'published' => $query->published(),
-            'scheduled' => $query->scheduled(),
             'draft' => $query->where('status', 'draft'),
+            'scheduled' => $query->scheduled(),
+            'published' => $query->published(),
             default => null,
         };
 

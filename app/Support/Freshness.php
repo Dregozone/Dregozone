@@ -12,8 +12,6 @@ use Illuminate\Support\Carbon;
  */
 class Freshness
 {
-    private const TIMEZONE = 'Europe/London';
-
     /**
      * @return array{days_since_last_post: ?int, scheduled_posts: int, draft_posts: int, days_since_now_updated: ?int}
      */
@@ -42,8 +40,8 @@ class Freshness
             return null;
         }
 
-        $then = $moment->copy()->timezone(self::TIMEZONE)->startOfDay();
-        $today = Carbon::now(self::TIMEZONE)->startOfDay();
+        $then = $moment->copy()->timezone(BlogPost::TIMEZONE)->startOfDay();
+        $today = Carbon::now(BlogPost::TIMEZONE)->startOfDay();
 
         return max(0, (int) $then->diffInDays($today));
     }

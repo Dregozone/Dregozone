@@ -82,8 +82,8 @@
                         class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
                         <option value="">All Status</option>
                         <option value="draft">Draft</option>
-                        <option value="published">Published (live)</option>
                         <option value="scheduled">Scheduled</option>
+                        <option value="published">Published</option>
                     </select>
                 </div>
                 <div>
@@ -173,27 +173,23 @@
                                         </div>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap">
-                                        @if ($post->isScheduled())
-                                            <span data-scheduled-badge
-                                                title="Goes live {{ $post->published_at->timezone('Europe/London')->format('j M Y, H:i') }}"
-                                                class="px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
-                                                Scheduled · goes live {{ $post->published_at->timezone('Europe/London')->format('j M') }}
-                                            </span>
-                                        @else
-                                            <span
-                                                class="px-3 py-1 rounded-full text-xs font-medium
-                                                @if ($post->status === 'published') bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200
-                                                @else bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200 @endif">
-                                                {{ ucfirst($post->status) }}
-                                            </span>
-                                        @endif
+                                        <span
+                                            class="px-3 py-1 rounded-full text-xs font-medium
+                                            @if ($post->isScheduled()) bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200
+                                            @elseif ($post->status === 'published') bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200
+                                            @else bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200 @endif">
+                                            {{ ucfirst($post->displayStatus()) }}
+                                        </span>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
                                         {{ number_format($post->views) }}
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                                        @if ($post->published_at)
-                                            {{ $post->published_at->format('M j, Y') }}
+                                        @if ($post->isScheduled())
+                                            <div class="font-medium text-gray-900 dark:text-white">{{ $post->publishTimeLabel() }}</div>
+                                            <div>Goes live {{ $post->published_at->diffForHumans() }}</div>
+                                        @elseif ($post->published_at)
+                                            {{ $post->published_at->copy()->timezone(\App\Models\BlogPost::TIMEZONE)->format('M j, Y') }}
                                         @else
                                             -
                                         @endif
@@ -204,7 +200,7 @@
                                                 class="text-blue-600 dark:text-blue-400 hover:text-blue-900 dark:hover:text-blue-300">
                                                 Edit
                                             </a>
-                                            @if ($post->status === 'published' && ! $post->isScheduled())
+                                            @if ($post->isLive())
                                                 <a href="{{ route('blog.post', $post) }}" target="_blank"
                                                     class="text-green-600 dark:text-green-400 hover:text-green-900 dark:hover:text-green-300">
                                                     View
@@ -217,7 +213,7 @@
                                             @endif
                                             <button wire:click="toggleStatus({{ $post->id }})"
                                                 class="text-yellow-600 dark:text-yellow-400 hover:text-yellow-900 dark:hover:text-yellow-300">
-                                                {{ $post->status === 'published' ? 'Unpublish' : 'Publish' }}
+                                                {{ $post->isScheduled() ? 'Unschedule' : ($post->status === 'published' ? 'Unpublish' : 'Publish') }}
                                             </button>
                                             <button wire:click="deletePost({{ $post->id }})"
                                                 onclick="return confirm('Are you sure you want to delete this post?')"

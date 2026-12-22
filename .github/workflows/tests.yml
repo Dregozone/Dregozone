@@ -15,6 +15,11 @@ on:
 permissions:
   contents: read
 
+# A new push to a pull request replaces the run in progress. Runs on master always finish.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   ci:
     runs-on: ubuntu-latest
@@ -65,4 +70,10 @@ jobs:
         run: npm run build
 
       - name: Run tests
-        run: php artisan test
+        run: php artisan test --parallel
+
+      # --test, so a style problem fails the check: without it Pint fixes the runner's copy and passes.
+      # Runs even if the tests failed, so one push reports both.
+      - name: Check code style (Pint)
+        if: ${{ !cancelled() }}
+        run: vendor/bin/pint --test --parallel

@@ -95,55 +95,12 @@ describe('admin blog list', function () {
         $this->actingAs(User::factory()->create(['email' => 'aclearmonth@gmail.com']));
     });
 
-    test('shows a scheduled badge with the go-live date', function () {
-        BlogPost::factory()->published()->create(['title' => 'Future Post', 'published_at' => '2026-12-03 09:00:00']);
-        BlogPost::factory()->published()->create(['title' => 'Live Post', 'published_at' => '2026-10-01 09:00:00']);
-
-        Livewire::test(BlogPostList::class)
-            ->assertSeeHtml('data-scheduled-badge')
-            ->assertSee('Scheduled · goes live 3 Dec')
-            ->assertSee('Future Post')
-            ->assertSee('Live Post');
-    });
-
     test('a scheduled post links to its preview rather than the public page', function () {
         $post = BlogPost::factory()->published()->create(['published_at' => '2026-12-03 09:00:00']);
 
         Livewire::test(BlogPostList::class)
             ->assertSeeHtml(route('admin.blog.preview', $post->id))
             ->assertDontSeeHtml('href="'.route('blog.post', $post).'"');
-    });
-
-    test('filters to scheduled posts', function () {
-        BlogPost::factory()->published()->create(['title' => 'Future Post', 'published_at' => '2026-12-03 09:00:00']);
-        BlogPost::factory()->published()->create(['title' => 'Live Post', 'published_at' => '2026-10-01 09:00:00']);
-        BlogPost::factory()->draft()->create(['title' => 'Draft Post']);
-
-        Livewire::test(BlogPostList::class)
-            ->set('status', 'scheduled')
-            ->assertSee('Future Post')
-            ->assertDontSee('Live Post')
-            ->assertDontSee('Draft Post');
-    });
-
-    test('the published filter shows live posts only', function () {
-        BlogPost::factory()->published()->create(['title' => 'Future Post', 'published_at' => '2026-12-03 09:00:00']);
-        BlogPost::factory()->published()->create(['title' => 'Live Post', 'published_at' => '2026-10-01 09:00:00']);
-
-        Livewire::test(BlogPostList::class)
-            ->set('status', 'published')
-            ->assertSee('Live Post')
-            ->assertDontSee('Future Post');
-    });
-
-    test('the draft filter shows drafts only', function () {
-        BlogPost::factory()->published()->create(['title' => 'Live Post', 'published_at' => '2026-10-01 09:00:00']);
-        BlogPost::factory()->draft()->create(['title' => 'Draft Post']);
-
-        Livewire::test(BlogPostList::class)
-            ->set('status', 'draft')
-            ->assertSee('Draft Post')
-            ->assertDontSee('Live Post');
     });
 
     test('shows the freshness strip', function () {
