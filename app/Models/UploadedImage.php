@@ -28,7 +28,7 @@ class UploadedImage extends Model
 
     public function scopeSearch(Builder $query, string $term): Builder
     {
-        return $query->where('name', 'like', '%'.$term.'%');
+        return $query->whereLike('name', '%'.$term.'%');
     }
 
     /**
