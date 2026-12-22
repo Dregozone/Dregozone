@@ -190,10 +190,11 @@
                     <label for="status" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                         Status *
                     </label>
-                    <select wire:model="status" id="status"
+                    <select wire:model.live="status" id="status"
                         class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                         required>
                         <option value="draft">Draft</option>
+                        <option value="scheduled">Scheduled</option>
                         <option value="published">Published</option>
                     </select>
                     @error('status')
@@ -201,16 +202,25 @@
                     @enderror
                 </div>
 
-                <div>
+                @if ($status === 'draft')
+                    <p class="text-sm text-gray-500 dark:text-gray-400 md:pt-9">
+                        Drafts stay hidden. To publish at a set time, choose Scheduled.
+                    </p>
+                @else
+                <div wire:key="published-at">
                     <label for="published_at" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                        Publish Date
+                        {{ $status === 'scheduled' ? 'Goes live at (UK time) *' : 'Publish Date (UK time)' }}
                     </label>
                     <input type="datetime-local" wire:model="published_at" id="published_at"
                         class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+                    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                        {{ $status === 'scheduled' ? 'The post stays hidden until then, and goes live by itself.' : 'Leave blank to publish now.' }}
+                    </p>
                     @error('published_at')
                         <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
                     @enderror
                 </div>
+                @endif
             </div>
 
             <!-- Series -->

@@ -41,6 +41,14 @@ class BlogPostFactory extends Factory
         ]);
     }
 
+    public function scheduled(): static
+    {
+        return $this->state([
+            'status' => 'published',
+            'published_at' => now()->addDays(2),
+        ]);
+    }
+
     public function draft(): static
     {
         return $this->state([

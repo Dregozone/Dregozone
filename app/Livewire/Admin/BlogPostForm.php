@@ -7,6 +7,7 @@ use App\Models\Series;
 use App\Models\Tag;
 use App\Support\DraftAssistant\DraftAssistant;
 use App\Support\DraftAssistant\DraftAssistantException;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -56,14 +57,15 @@ class BlogPostForm extends Component
         'excerpt' => 'required|min:10|max:500',
         'content' => 'required|min:50',
         'tags' => 'array',
-        'status' => 'required|in:draft,published',
-        'published_at' => 'nullable|date',
+        'status' => 'required|in:draft,scheduled,published',
+        'published_at' => 'nullable|required_if:status,scheduled|date',
         'newTagName' => 'nullable|string|max:100',
         'series_id' => 'nullable|integer|exists:series,id',
         'series_order' => 'nullable|required_with:series_id|integer|min:1|max:999',
     ];
 
     protected $messages = [
+        'published_at.required_if' => 'Choose the date and time the post should go live.',
         'series_order.required_with' => 'Give the part number in the series.',
     ];
 
@@ -78,8 +80,8 @@ class BlogPostForm extends Component
             $this->excerpt = $this->post->excerpt;
             $this->content = $this->post->content;
             $this->tags = $this->post->tags ?? [];
-            $this->status = $this->post->status;
-            $this->published_at = $this->post->published_at?->format('Y-m-d\TH:i');
+            $this->status = $this->post->displayStatus();
+            $this->published_at = $this->post->published_at?->copy()->timezone(BlogPost::TIMEZONE)->format('Y-m-d\TH:i');
             $this->pendingImageId = $this->post->image_id;
             $this->series_id = $this->post->series_id;
             $this->series_order = $this->post->series_order;
@@ -174,6 +176,22 @@ class BlogPostForm extends Component
         sort($this->availableTags);
     }
 
+    /** Switching a scheduled post to Published means now, so drop the future date. */
+    public function updatedStatus(string $value): void
+    {
+        if ($value === 'published' && $this->publishDate()?->isFuture()) {
+            $this->published_at = null;
+        }
+    }
+
+    /** The publish date field, typed in UK time, as the UTC time to store. */
+    private function publishDate(): ?Carbon
+    {
+        return filled($this->published_at)
+            ? rescue(fn () => Carbon::parse($this->published_at, BlogPost::TIMEZONE)->utc(), null, false)
+            : null;
+    }
+
     /** Choosing a series suggests the next free part number. */
     public function updatedSeriesId($value): void
     {
@@ -198,6 +216,14 @@ class BlogPostForm extends Component
 
         $this->validate();
 
+        $publishAt = $this->publishDate();
+
+        if ($this->status === 'scheduled' && ! $publishAt?->isFuture()) {
+            $this->addError('published_at', 'Choose a time in the future, or set the status to Published to publish now.');
+
+            return;
+        }
+
         foreach ($this->tags as $tag) {
             if (! in_array($tag, Tag::allNames()->all(), true)) {
                 Tag::createFromName($tag);
@@ -209,8 +235,9 @@ class BlogPostForm extends Component
         $this->post->excerpt = $this->excerpt;
         $this->post->content = $this->content;
         $this->post->tags = $this->tags;
-        $this->post->status = $this->status;
-        $this->post->published_at = $this->status === 'published' ? ($this->published_at ?? now()) : null;
+        // Scheduled is stored as published with a future date: the post goes live when it comes.
+        $this->post->status = $this->status === 'draft' ? 'draft' : 'published';
+        $this->post->published_at = $this->status === 'draft' ? null : ($publishAt ?? now());
 
         $this->post->image_id = $this->pendingImageId;
         $this->post->series_id = $this->series_id ?: null;
@@ -222,7 +249,11 @@ class BlogPostForm extends Component
 
         $this->post->save();
 
-        session()->flash('message', $this->isEditing ? 'Post updated successfully!' : 'Post created successfully!');
+        session()->flash('message', match (true) {
+            $this->post->isScheduled() => 'Post scheduled: it goes live on '.$this->post->publishTimeLabel().'.',
+            $this->isEditing => 'Post updated successfully!',
+            default => 'Post created successfully!',
+        });
 
         $this->redirect(route('admin.blog.index'), navigate: true);
     }
