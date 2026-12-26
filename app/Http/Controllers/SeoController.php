@@ -24,6 +24,8 @@ class SeoController extends Controller
         ['route' => 'projects', 'changefreq' => 'monthly', 'priority' => '0.8'],
         ['route' => 'tools', 'changefreq' => 'monthly', 'priority' => '0.6'],
         ['route' => 'run-tools', 'changefreq' => 'yearly', 'priority' => '0.5'],
+        ['route' => 'run-tools.race-time-predictor', 'changefreq' => 'yearly', 'priority' => '0.5'],
+        ['route' => 'run-tools.split-planner', 'changefreq' => 'yearly', 'priority' => '0.5'],
         ['route' => 'contact', 'changefreq' => 'yearly', 'priority' => '0.6'],
         ['route' => 'privacy-policy', 'changefreq' => 'yearly', 'priority' => '0.2'],
     ];

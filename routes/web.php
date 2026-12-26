@@ -54,6 +54,8 @@ Route::get('/projects', Projects::class)->name('projects');
 Route::get('/tools', Tools::class)->name('tools');
 
 Route::livewire('/run-tools', 'pages::run-tools.page')->name('run-tools');
+Route::livewire('/run-tools/race-time-predictor', 'pages::run-tools.race-time-predictor')->name('run-tools.race-time-predictor');
+Route::livewire('/run-tools/split-planner', 'pages::run-tools.split-planner')->name('run-tools.split-planner');
 
 Route::get('/privacy-policy', PrivacyPolicy::class)->name('privacy-policy');
 

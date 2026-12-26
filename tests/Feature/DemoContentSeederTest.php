@@ -16,7 +16,7 @@ test('demo content seeder fills every public and admin screen', function () {
     expect(BlogPost::published()->count())->toBe(10)
         ->and(BlogPost::where('status', 'draft')->count())->toBe(2)
         ->and(Project::featured()->count())->toBe(3)
-        ->and(Tool::count())->toBe(1)
+        ->and(Tool::count())->toBe(3)
         ->and(ContactMessage::count())->toBe(4)
         ->and(NewsletterSubscriber::count())->toBe(6);
 });

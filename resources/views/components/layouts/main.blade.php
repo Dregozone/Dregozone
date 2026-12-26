@@ -14,7 +14,7 @@
         ['label' => 'Now', 'route' => 'now', 'active' => 'now'],
         ['label' => 'Blog', 'route' => 'blog', 'active' => 'blog*'],
         ['label' => 'Projects', 'route' => 'projects', 'active' => 'projects'],
-        ['label' => 'Tools', 'route' => 'tools', 'active' => ['tools', 'run-tools']],
+        ['label' => 'Tools', 'route' => 'tools', 'active' => ['tools', 'run-tools*']],
         ['label' => 'Contact', 'route' => 'contact', 'active' => 'contact'],
     ];
 @endphp
