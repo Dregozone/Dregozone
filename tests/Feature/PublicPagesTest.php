@@ -257,6 +257,8 @@ test('public pages share the aurora layout and live page header', function (stri
     'projects' => ['/projects', 'Projects'],
     'tools' => ['/tools', 'Tools'],
     'pace calculator' => ['/run-tools', 'Tools'],
+    'race time predictor' => ['/run-tools/race-time-predictor', 'Tools'],
+    'split planner' => ['/run-tools/split-planner', 'Tools'],
     'contact' => ['/contact', 'Contact'],
 ]);
 

@@ -55,7 +55,7 @@ test('the sitemap is valid XML listing public pages and published posts only', f
 
     expect($locs)->toContain(
         route('home'), route('now'), route('blog'), route('projects'), route('tools'),
-        route('run-tools'), route('contact'), route('privacy-policy'), route('blog.post', $published),
+        route('run-tools'), route('run-tools.race-time-predictor'), route('run-tools.split-planner'), route('contact'), route('privacy-policy'), route('blog.post', $published),
     )
         ->not->toContain(route('blog.post', 'draft-post'))
         ->not->toContain(route('blog.post', 'future-post'))
@@ -116,7 +116,7 @@ test('public pages advertise the feed', function (string $path) {
         ->assertOk()
         ->assertSee('<link rel="alternate" type="application/rss+xml"', false)
         ->assertSee(route('feed'), false);
-})->with(['/', '/blog', '/now', '/projects', '/tools', '/run-tools', '/contact', '/privacy-policy']);
+})->with(['/', '/blog', '/now', '/projects', '/tools', '/run-tools', '/run-tools/race-time-predictor', '/run-tools/split-planner', '/contact', '/privacy-policy']);
 
 test('the blog page links to the RSS feed beside the newsletter', function () {
     $this->get('/blog')->assertOk()->assertSee('Subscribe by RSS');
@@ -161,6 +161,8 @@ test('projects, tools and the pace calculator have their own descriptions', func
     'projects' => ['/projects', 'Projects by Anders Learmonth'],
     'tools' => ['/tools', 'Small, free tools built by Anders Learmonth'],
     'pace calculator' => ['/run-tools', 'Free running pace calculator'],
+    'race time predictor' => ['/run-tools/race-time-predictor', 'Free race time predictor'],
+    'split planner' => ['/run-tools/split-planner', 'Free running split planner'],
 ]);
 
 test('the admin post form shows the canonical URL to copy', function () {

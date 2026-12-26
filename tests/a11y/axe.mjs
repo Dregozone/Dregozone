@@ -11,7 +11,14 @@ import { AxeBuilder } from '@axe-core/playwright';
 
 const baseUrl = (process.env.BASE_URL ?? 'http://127.0.0.1:8000').replace(/\/$/, '');
 const failOn = new Set(['serious', 'critical']);
-const pages = ['/', '/now', '/blog', '/projects', '/tools', '/run-tools', '/contact'];
+const pages = [
+    '/', '/now', '/blog', '/projects', '/tools',
+    // The running tools with inputs, so their results are checked too.
+    '/run-tools?km=10&min=50',
+    '/run-tools/race-time-predictor?km=10&min=50',
+    '/run-tools/split-planner?km=42&m=195&h=3&min=45&faster=2',
+    '/contact',
+];
 
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 let failures = 0;

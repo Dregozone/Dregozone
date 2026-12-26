@@ -131,6 +131,18 @@ class DemoContentSeeder extends Seeder
             'url' => '/run-tools',
             'order' => 1,
         ]);
+
+        Tool::updateOrCreate(['title' => 'Race Time Predictor'], [
+            'description' => 'Estimate your 5K, 10K, half marathon and marathon times from one recent result.',
+            'url' => '/run-tools/race-time-predictor',
+            'order' => 2,
+        ]);
+
+        Tool::updateOrCreate(['title' => 'Split Planner'], [
+            'description' => 'Turn a target time into even or negative splits, for every kilometre or mile.',
+            'url' => '/run-tools/split-planner',
+            'order' => 3,
+        ]);
     }
 
     protected function seedContactMessages(): void
