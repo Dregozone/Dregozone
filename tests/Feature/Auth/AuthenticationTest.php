@@ -50,3 +50,27 @@ test('users can logout', function () {
 
     $this->assertGuest();
 });
+
+test('failed logins are throttled by account, not by the spelling of the email', function () {
+    $user = User::factory()->create(['email' => 'first@example.com']);
+
+    foreach (range(1, 5) as $attempt) {
+        Livewire::test(Login::class)
+            ->set('email', 'first@example.com')
+            ->set('password', 'wrong-password')
+            ->call('login')
+            ->assertHasErrors(['email' => __('auth.failed')]);
+    }
+
+    // SQLite has no accent-insensitive collation, so a new address stands in for a second
+    // spelling that the production database would match to the same account.
+    $user->update(['email' => 'second@example.com']);
+
+    Livewire::test(Login::class)
+        ->set('email', 'second@example.com')
+        ->set('password', 'password')
+        ->call('login')
+        ->assertHasErrors('email');
+
+    $this->assertGuest();
+});
