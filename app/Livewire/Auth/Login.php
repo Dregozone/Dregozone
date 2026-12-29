@@ -69,9 +69,17 @@ class Login extends Component
 
     /**
      * Get the authentication rate limiting throttle key.
+     *
+     * Attempts are counted per account: the database can match several spellings of an email to one account.
      */
     protected function throttleKey(): string
     {
+        $user = Auth::getProvider()->retrieveByCredentials(['email' => $this->email]);
+
+        if ($user) {
+            return 'user:'.$user->getAuthIdentifier().'|'.request()->ip();
+        }
+
         return Str::transliterate(Str::lower($this->email).'|'.request()->ip());
     }
 }
